@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import WelcomeStep from './WelcomeStep';
-import logo from "../../../assets/Group.svg";
+import { BrandLogo } from "../../../lib/useBrand";
 import LanguageDropdown from "../../../components/navigation/LanguageDropdown";
 import useBrand from "../../../lib/useBrand";
 import PhoneVerificationStep from './PhoneVerificationStep';
@@ -122,7 +122,7 @@ export default function InputDesign() {
     <div className="kyc min-h-[100dvh] bg-[var(--page)] text-zinc-100">
       <header className="flex items-center justify-between px-5 sm:px-8 h-[68px]">
         <div className="flex items-center gap-2">
-          <img src={logo} alt="" className="w-8 h-8 brand-logo" />
+          <BrandLogo className="w-8 h-8" />
           {brand && <span className="text-[15px] font-semibold tracking-[-0.02em]">{brand}</span>}
         </div>
         <LanguageDropdown variant="icon" />

@@ -341,6 +341,7 @@ function appRoutes() {
       <Route path="/settings" element={<SettingsProfileMobile />} />
       <Route path="/trade" element={<TradingHub />} />
       <Route path="/trademain" element={<LiveTrading />} />
+      <Route path="/markets/:category" element={<LiveTrading />} />
       <Route path="/copytrade" element={<CopyTradingMobile />} />
       <Route path="/copy-positions" element={<CopyTradingPositions />} />
       <Route path="/copytrade/trader/:traderId" element={<TraderProfile />} />

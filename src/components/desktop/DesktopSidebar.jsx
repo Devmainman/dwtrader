@@ -6,8 +6,9 @@ import {
   LayoutDashboard, Gem, TrendingUp, Bot, Users, Cpu, PieChart, Building2, Layers,
   ArrowDownToLine, ArrowUpFromLine, History, Snowflake, CreditCard, Wallet, Trophy,
   User, Crown, Signal, Bell, LifeBuoy, Gift, LogOut, Sparkles,
+  Banknote, Fuel, BarChart3, Landmark, Boxes, CalendarClock,
 } from "lucide-react";
-import logo from "../../assets/Group.svg";
+import { BrandLogo } from "../../lib/useBrand";
 import { useUserAuth } from "../../context/UserAuthContext";
 import { API_BASE_URL } from "../../api/config";
 
@@ -22,6 +23,15 @@ export const NAV_GROUPS = [
     { to: "/copytrade", label: "Copy trading", icon: Users, also: ["/copy-positions"] },
     { to: "/ai-trader", label: "AI Smart Trader", icon: Sparkles },
     { to: "/mining", label: "Mining", icon: Cpu },
+  ] },
+  // Each opens the Trade screen on that market type (prices and markets from Admin → Tradable markets).
+  { title: "Markets", items: [
+    { to: "/markets/forex", label: "Forex", icon: Banknote },
+    { to: "/markets/commodities", label: "Commodities", icon: Fuel },
+    { to: "/markets/indices", label: "Indices", icon: BarChart3 },
+    { to: "/markets/bonds", label: "Bonds & T-bills", icon: Landmark },
+    { to: "/markets/etfs", label: "ETFs", icon: Boxes },
+    { to: "/markets/futures", label: "Futures", icon: CalendarClock },
   ] },
   { title: "Invest", items: [
     { to: "/invest", label: "Investing", icon: PieChart },
@@ -62,7 +72,7 @@ export default function DesktopSidebar() {
   return (
     <aside className="hidden lg:flex fixed inset-y-0 left-0 z-[900] w-[248px] flex-col bg-[var(--page)] border-r border-white/5 text-zinc-100">
       <Link to="/dashboard" className="flex items-center gap-2.5 px-5 h-[68px] shrink-0">
-        <img src={logo} alt="" className="w-8 h-8 brand-logo" />
+        <BrandLogo className="w-8 h-8" />
         <span className="text-[15px] font-semibold tracking-tight truncate">{brand || "Dashboard"}</span>
       </Link>
 

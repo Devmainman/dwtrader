@@ -1,8 +1,9 @@
 // Live trading: a live chart of the selected market, an order ticket (long/short, leverage,
 // take-profit / stop-loss), the market list with live prices, and open positions + history.
 // Prices come from the server's quotes; the chart's history from Binance (crypto) or the
-// live ticks (forex).
+// server's candles (forex, commodities, indices, bonds, ETFs, futures from the admin's catalog).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { CandlestickChart, Search, X, ChevronDown, Star, TrendingUp, TrendingDown, Activity } from 'lucide-react';
 import { marketApi, apiError } from '../../api/products';
 import { useUserAuth } from '../../context/UserAuthContext';
@@ -58,12 +59,14 @@ const RANGES = { '1H': ['1m', 60], '1D': ['15m', 96], '1W': ['1h', 168], '1M': [
 /** Binance candles for a crypto pair: closes for the chart, plus the day's high / low / volume. */
 function useCandles(pair, range) {
   const [data, setData] = useState({});
-  const sym = pair?.type === 'crypto' ? pair.binanceSymbol : null;
+  const sym = pair?.type === 'crypto' ? pair.binanceSymbol : pair?.instrument ? pair.symbol : null;
   useEffect(() => {
     if (!sym) return undefined;
     let alive = true;
     const [interval, limit] = RANGES[range];
-    const load = () => Promise.all([
+    const load = pair?.instrument ? () => marketApi.candles(sym, range).then((d) => {
+      if (alive && d?.points) setData({ key: `${sym}:${range}`, points: d.points, high: d.high, low: d.low, volume: null });
+    }).catch(() => {}) : () => Promise.all([
       fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}&interval=${interval}&limit=${limit}`).then((r) => r.json()),
       fetch(`https://data-api.binance.vision/api/v3/ticker/24hr?symbol=${sym}`).then((r) => r.json())
     ]).then(([k, t]) => {
@@ -73,7 +76,7 @@ function useCandles(pair, range) {
     load();
     const id = setInterval(() => document.visibilityState === 'visible' && load(), 30000);
     return () => { alive = false; clearInterval(id); };
-  }, [sym, range]);
+  }, [sym, range, pair?.instrument]);
   return sym && data.key === `${sym}:${range}` ? data : null;
 }
 
@@ -90,7 +93,7 @@ function MarketChart({ pair, q, ticks, onPick }) {
   const [range, setRange] = useState('1D');
   const [scrub, setScrub] = useState(null);
   const candles = useCandles(pair, range);
-  const crypto = pair.type === 'crypto';
+  const crypto = pair.type === 'crypto' || !!pair.instrument;
   // Keep the chart's last point on the live price.
   const points = useMemo(() => {
     const base = crypto ? candles?.points : ticks;
@@ -109,7 +112,7 @@ function MarketChart({ pair, q, ticks, onPick }) {
           <PairIcon pair={pair} size={40} />
           <span className="text-left min-w-0">
             <span className="flex items-center gap-1 text-[15px] font-semibold tracking-[-0.01em]">{pair.base}<span className="text-neutral-500 font-normal">/{pair.quote}</span><ChevronDown className="w-4 h-4 text-neutral-500 group-hover:text-zinc-100 transition" /></span>
-            <span className="flex items-center gap-1 text-[11px] text-neutral-500"><span className="dash-live" />{q?.source === 'fx' ? 'Forex · reference rate' : 'Live · Binance'}</span>
+            <span className="flex items-center gap-1 text-[11px] text-neutral-500"><span className="dash-live" />{q?.source === 'fx' ? 'Forex · reference rate' : q?.source === 'yahoo' ? (q.marketOpen === false ? 'Market closed · last price' : `Live · ${pair.name || CATEGORY_LABEL[pair.type] || 'market'}`) : 'Live · Binance'}</span>
           </span>
         </button>
         <div className="text-right shrink-0">
@@ -131,7 +134,7 @@ function MarketChart({ pair, q, ticks, onPick }) {
           <dl className="flex gap-3 sm:gap-4 pr-2 text-right">
             <div><dt className="text-[9px] uppercase tracking-wide text-neutral-500">High</dt><dd className="text-[11px] tabular-nums">{fmtPrice(candles.high)}</dd></div>
             <div><dt className="text-[9px] uppercase tracking-wide text-neutral-500">Low</dt><dd className="text-[11px] tabular-nums">{fmtPrice(candles.low)}</dd></div>
-            <div className="hidden min-[380px]:block"><dt className="text-[9px] uppercase tracking-wide text-neutral-500">Vol</dt><dd className="text-[11px] tabular-nums">${compact(candles.volume)}</dd></div>
+            {candles.volume != null && <div className="hidden min-[380px]:block"><dt className="text-[9px] uppercase tracking-wide text-neutral-500">Vol</dt><dd className="text-[11px] tabular-nums">${compact(candles.volume)}</dd></div>}
           </dl>
         )}
       </div>
@@ -151,13 +154,17 @@ function OrderTicket({ pair, q, balance, currency, usdRate, onPlaced }) {
   const [busy, setBusy] = useState(false);
   useEffect(() => { setTp(''); setSl(''); }, [pair.symbol, side]);
 
+  const maxLev = q?.maxLeverage || pair.maxLeverage || LEVERAGES[LEVERAGES.length - 1];
+  const levels = LEVERAGES.filter((l) => l <= maxLev);
+  useEffect(() => { if (leverage > maxLev) setLeverage(1); }, [maxLev, leverage]);
+  const closed = q?.marketOpen === false;
   const price = q?.price || 0;
   const n = Number(amount) || 0;
   const exposure = n * leverage;
   const liq = leverage > 1 && price ? (side === 'buy' ? price * (1 - 1 / leverage) : price * (1 + 1 / leverage)) : null;
   const units = price && usdRate ? exposure / usdRate / price : 0;
   const over = n > balance;
-  const invalid = !(n > 0) || over || !price;
+  const invalid = !(n > 0) || over || !price || closed;
 
   const submit = async () => {
     setBusy(true);
@@ -202,8 +209,8 @@ function OrderTicket({ pair, q, balance, currency, usdRate, onPlaced }) {
       </div>
 
       <p className="text-[11px] font-medium text-neutral-400 mt-4 mb-1.5">Leverage</p>
-      <div className="grid grid-cols-5 gap-1.5" data-no-busy>
-        {LEVERAGES.map((l) => <button key={l} type="button" onClick={() => setLeverage(l)} className={chip(leverage === l)}>{l}×</button>)}
+      <div className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${levels.length}, minmax(0, 1fr))` }} data-no-busy>
+        {levels.map((l) => <button key={l} type="button" onClick={() => setLeverage(l)} className={chip(leverage === l)}>{l}×</button>)}
       </div>
 
       <button type="button" data-no-busy onClick={() => setShowStops((v) => !v)} className="mt-4 flex items-center gap-1 text-[12px] font-medium text-neutral-400 hover:text-zinc-100">
@@ -230,6 +237,7 @@ function OrderTicket({ pair, q, balance, currency, usdRate, onPlaced }) {
       <Button className={`w-full h-12 mt-4 !text-[14px] ${buy ? '!bg-emerald-500 hover:!bg-emerald-400 shadow-[0_12px_26px_-14px_#10b981]' : '!bg-red-500 hover:!bg-red-400 shadow-[0_12px_26px_-14px_#ef4444]'}`} busy={busy} disabled={invalid} onClick={submit}>
         {buy ? `Buy ${pair.base}` : `Sell ${pair.base}`}{n > 0 && ` · ${formatMoney(n, currency)}`}
       </Button>
+      {closed && <p className="mt-3 rounded-xl bg-amber-500/10 border border-amber-500/20 px-3 py-2 text-[11px] text-amber-300">This market is closed right now. You can trade it again when it reopens.</p>}
       <p className="text-[10px] text-neutral-500 mt-2.5 text-center leading-relaxed">Orders fill at the live market price. With leverage you can lose your whole amount.</p>
     </section>
   );
@@ -244,8 +252,17 @@ function MarketRow({ pair, q, selected, onSelect, favorite, onFavorite, i }) {
         className={`dash-row w-full flex items-center gap-3 px-2 py-2.5 rounded-2xl text-left ${selected ? 'bg-blue-600/10 ring-1 ring-blue-500/40' : ''}`}>
         <PairIcon pair={pair} />
         <div className="flex-1 min-w-0">
-          <p className="text-[13px] font-semibold leading-tight">{pair.base}<span className="text-neutral-500 font-normal">/{pair.quote}</span></p>
-          <p className="text-[10px] text-neutral-500 capitalize">{pair.type.replace('-', ' ')}</p>
+          {pair.instrument ? (
+            <>
+              <p className="text-[13px] font-semibold leading-tight truncate">{pair.symbol}</p>
+              <p className="text-[10px] text-neutral-500 truncate">{pair.name}{q?.marketOpen === false ? ' · closed' : ''}</p>
+            </>
+          ) : (
+            <>
+              <p className="text-[13px] font-semibold leading-tight">{pair.base}<span className="text-neutral-500 font-normal">/{pair.quote}</span></p>
+              <p className="text-[10px] text-neutral-500 capitalize">{pair.type.replace('-', ' ')}</p>
+            </>
+          )}
         </div>
         <div className="text-right">
           <p key={q?.tick} className={`text-[13px] font-medium tabular-nums dash-flash ${q?.dir ? `dash-flash-${q.dir}` : ''}`}>{fmtPrice(q?.price)}</p>
@@ -302,10 +319,40 @@ function PositionRow({ p, onClose, i }) {
   );
 }
 
+const CATEGORY_LABEL = { forex: 'Forex', commodities: 'Commodities', indices: 'Indices', bonds: 'Bonds', etfs: 'ETFs', futures: 'Futures' };
+const CATEGORY_TITLE = { forex: ['Forex', 'Live currency pairs'], commodities: ['Commodities', 'Gold, oil, metals and crops at live prices'], indices: ['Indices', 'The world’s major stock indices, live'], bonds: ['Bonds & T-bills', 'US Treasury notes, bonds and bills, live'], etfs: ['ETFs', 'Exchange-traded funds at live prices'], futures: ['Futures', 'Index, currency, commodity and crypto futures, live'] };
+
+/** Market categories from the server catalog (Admin → Markets). */
+function useInstrumentGroups() {
+  const [groups, setGroups] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    marketApi.instruments().then((d) => alive && setGroups(d?.groups || [])).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  return groups;
+}
+
 export default function LiveTrading() {
   const { user, refreshUser } = useUserAuth();
-  const groups = Object.keys(PAIRS);
-  const [group, setGroup] = useState(groups.includes('Popular') ? 'Popular' : groups[0]);
+  const { category } = useParams(); // /markets/:category opens that market type
+  const instruments = useInstrumentGroups();
+  // Crypto lists stay as they are; the catalog's categories (Forex, Commodities, Indices, Bonds,
+  // ETFs, Futures) come from the server, so admins decide what is listed.
+  const catalog = useMemo(() => {
+    const out = {};
+    for (const [g, list] of Object.entries(PAIRS)) {
+      if (g === 'Forex' && instruments.some((x) => x.key === 'forex')) continue;
+      out[g] = list.map((p) => (instruments.length && p.type === 'forex' ? null : p)).filter(Boolean);
+    }
+    for (const gr of instruments) {
+      out[gr.label] = gr.items.map((i) => ({ symbol: i.symbol, base: i.symbol, quote: i.currency, type: i.category, name: i.name, maxLeverage: i.maxLeverage, instrument: true }));
+    }
+    return out;
+  }, [instruments]);
+  const groups = Object.keys(catalog);
+  const [group, setGroup] = useState('Popular');
+  const routeLabel = category && CATEGORY_LABEL[category];
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState('BTC/USDT');
   const [favorites, setFavorites] = useState(() => { try { return JSON.parse(localStorage.getItem('cryptoFavorites') || '[]'); } catch { return []; } });
@@ -316,14 +363,14 @@ export default function LiveTrading() {
 
   const allPairs = useMemo(() => {
     const map = new Map();
-    Object.values(PAIRS).flat().forEach((p) => map.set(p.symbol, p));
+    Object.values(catalog).flat().forEach((p) => map.set(p.symbol, p));
     return map;
-  }, []);
+  }, [catalog]);
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const base = q ? [...allPairs.values()] : group === 'Favourites' ? [...allPairs.values()].filter((p) => favorites.includes(p.symbol)) : PAIRS[group] || [];
-    return base.filter((p) => !q || p.symbol.toLowerCase().includes(q));
-  }, [group, search, favorites, allPairs]);
+    const base = q ? [...allPairs.values()] : group === 'Favourites' ? [...allPairs.values()].filter((p) => favorites.includes(p.symbol)) : catalog[group] || [];
+    return base.filter((p) => !q || p.symbol.toLowerCase().includes(q) || (p.name || '').toLowerCase().includes(q));
+  }, [group, search, favorites, allPairs, catalog]);
 
   const openSymbols = (positions?.positions || []).map((p) => p.symbol);
   const symbols = useMemo(() => [...new Set([selected, ...visible.map((p) => p.symbol), ...openSymbols])].slice(0, 40),
@@ -346,12 +393,19 @@ export default function LiveTrading() {
     return next;
   });
   const afterTrade = () => { loadPositions(); loadHistory(); refreshUser?.(); };
+  // From /markets/:category: show that list and select its first market once the catalog loads.
+  useEffect(() => {
+    if (!routeLabel || !catalog[routeLabel]?.length) return;
+    setGroup(routeLabel);
+    setSearch('');
+    setSelected((cur) => (catalog[routeLabel].some((p) => p.symbol === cur) ? cur : catalog[routeLabel][0].symbol));
+  }, [routeLabel, catalog]);
   const pair = allPairs.get(selected) || visible[0];
   const summary = positions?.summary;
   const currency = meta.currency || user?.currency || 'USD';
 
   return (
-    <Page title="Trade" subtitle="Live crypto and forex markets" icon={CandlestickChart}>
+    <Page title={CATEGORY_TITLE[category]?.[0] || "Trade"} subtitle={CATEGORY_TITLE[category]?.[1] || "Crypto, forex, commodities, indices, bonds, ETFs and futures"} icon={CandlestickChart}>
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] gap-4 items-start">
         <div className="space-y-4 min-w-0">
           {pair && <MarketChart pair={pair} q={quotes[pair.symbol]} ticks={ticks[pair.symbol]} onPick={() => listRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} />}

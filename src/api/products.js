@@ -86,6 +86,8 @@ export const realEstateApi = {
 
 export const marketApi = {
   quotes: (symbols) => unwrap(client.get('/trading/market/quotes', { params: { symbols: symbols.join(',') } })),
+  instruments: () => unwrap(client.get('/trading/market/instruments')),
+  candles: (symbol, range) => unwrap(client.get('/trading/market/candles', { params: { symbol, range } })),
   open: (body) => unwrap(client.post('/trading/market/open', body)),
   positions: () => unwrap(client.get('/trading/market/positions')),
   history: (params) => unwrap(client.get('/trading/market/history', { params })),

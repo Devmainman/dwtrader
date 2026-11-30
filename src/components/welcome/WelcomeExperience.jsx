@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
-import logo from '../../assets/Group.svg';
+import { BrandLogo } from '../../lib/useBrand';
 
 const EVENT = 'app:welcome';
 const ONBOARD_KEY = 'app:onboarding-pending';
@@ -60,7 +60,7 @@ function Splash({ detail, onDone }) {
       className={`fixed inset-0 z-[12000] flex items-center justify-center bg-[var(--page-deep)] cursor-pointer ${leaving ? 'wx-curtain' : ''}`}
     >
       <div className="flex flex-col items-center text-center px-6">
-        <img src={logo} alt="" className="w-11 h-11 mb-8 brand-logo wx-unveil" />
+        <BrandLogo className="w-11 h-11 mb-8 wx-unveil" />
         <h1 className="text-[24px] md:text-[28px] font-medium tracking-tight text-white leading-tight" aria-label={line}>
           <span className="wx-line" style={{ animationDelay: '260ms' }}>{line}</span>
         </h1>

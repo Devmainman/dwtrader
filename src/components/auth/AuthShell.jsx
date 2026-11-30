@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { ShieldCheck, Wallet, ArrowLeftRight, TrendingUp, TrendingDown } from 'lucide-react';
 import LanguageDropdown from '../navigation/LanguageDropdown';
 import useBrand from '../../lib/useBrand';
-import logo from '../../assets/Group.svg';
+import { BrandLogo } from '../../lib/useBrand';
 
 const COINS = ['BTC', 'ETH', 'SOL'];
 
@@ -29,7 +29,7 @@ function BrandPanel({ brand }) {
   return (
     <aside className="auth-panel hidden lg:flex flex-col justify-between p-10 xl:p-14">
       <Link to="/" className="flex items-center gap-2.5 relative z-[1]">
-        <img src={logo} alt="" className="w-9 h-9 brand-logo" />
+        <BrandLogo className="w-9 h-9" />
         {brand && <span className="text-[17px] font-semibold tracking-[-0.02em] text-white">{brand}</span>}
       </Link>
       <div className="relative z-[1] max-w-[440px]">
@@ -72,7 +72,7 @@ export default function AuthShell({ title, subtitle, children, footer }) {
       <main className="flex flex-col min-h-[100dvh]">
         <header className="flex items-center justify-between px-5 sm:px-8 h-[68px] shrink-0">
           <Link to="/" className="flex items-center gap-2 lg:invisible">
-            <img src={logo} alt="" className="w-8 h-8 brand-logo" />
+            <BrandLogo className="w-8 h-8" />
             {brand && <span className="text-[15px] font-semibold tracking-[-0.02em]">{brand}</span>}
           </Link>
           <LanguageDropdown variant="icon" />

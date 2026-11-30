@@ -8,7 +8,7 @@ import LanguageDropdown from "./LanguageDropdown";
 import NotificationDropdown from "../notification/NotificationDropdown";
 import ModeToggle from "./ModeToggle";
 import useBrand from "../../lib/useBrand";
-import logo from "../../assets/Group.svg";
+import { BrandLogo } from "../../lib/useBrand";
 
 const TITLES = {
   "/dashboard": "Home", "/trademain": "Trade", "/trade": "Investment plans", "/copytrade": "Copy trading", "/copy-positions": "Copy trading",
@@ -17,7 +17,8 @@ const TITLES = {
   "/wallet": "Assets", "/transactionhistory": "History", "/cold-storage": "Cold storage", "/cards": "Cards", "/rewards": "Rewards",
   "/wallets": "Connect wallet", "/settings": "Settings", "/accountupgrade": "Upgrade", "/signal-packages": "Signal packages",
   "/notification": "Notifications", "/support": "Support", "/opensupport": "Support", "/referrals": "Refer & earn", "/payment": "Payment",
-  "/signal-payment": "Payment"
+  "/signal-payment": "Payment", "/markets/forex": "Forex", "/markets/commodities": "Commodities", "/markets/indices": "Indices",
+  "/markets/bonds": "Bonds & T-bills", "/markets/etfs": "ETFs", "/markets/futures": "Futures", "/markets": "Markets"
 };
 
 function MenuButton({ open, onClick }) {
@@ -51,7 +52,7 @@ const TopNavBar = () => {
     <header className={`topbar sticky top-0 z-[800] h-[60px] w-full flex items-center gap-2 px-4 lg:px-8 ${scrolled ? "is-scrolled" : ""}`}>
       <MenuButton open={isOpen} onClick={toggleSidebar} />
       <Link to="/dashboard" className="flex items-center gap-2 min-w-0 lg:hidden ml-1">
-        <img src={logo} alt="" className="w-7 h-7 brand-logo shrink-0" />
+        <BrandLogo className="w-7 h-7 shrink-0" />
         {brand && <span className="text-[14px] font-semibold tracking-[-0.02em] text-zinc-100 truncate max-w-[120px]">{brand}</span>}
       </Link>
       <p key={title} className="hidden lg:block text-[15px] font-semibold tracking-[-0.02em] text-zinc-100 topbar-title">{title}</p>

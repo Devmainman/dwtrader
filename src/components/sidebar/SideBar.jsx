@@ -10,7 +10,7 @@ import { NAV_GROUPS } from "../desktop/DesktopSidebar";
 import { ModeSwitch } from "../navigation/ModeToggle";
 import { formatMoney } from "../products/ui";
 import useBrand from "../../lib/useBrand";
-import logo from "../../assets/Group.svg";
+import { BrandLogo } from "../../lib/useBrand";
 
 function SideBar() {
   const { isOpen, toggleSidebar } = useSidebar();
@@ -72,7 +72,7 @@ function SideBar() {
         className={`drawer absolute top-0 left-0 h-full w-[min(84vw,320px)] flex flex-col bg-[var(--page)] border-r border-white/[.07] shadow-2xl ${leaving ? "drawer-out" : "drawer-in"}`}>
         {/* Brand + close */}
         <div className="flex items-center gap-2.5 px-4 h-[60px] shrink-0">
-          <img src={logo} alt="" className="w-7 h-7 brand-logo" />
+          <BrandLogo className="w-7 h-7" />
           <span className="flex-1 text-[14px] font-semibold tracking-[-0.02em] text-zinc-100 truncate">{brand || "Menu"}</span>
           <button type="button" data-no-busy onClick={close} className="topbar-btn !w-9 !h-9" aria-label="Close menu"><X className="w-4 h-4" /></button>
         </div>
