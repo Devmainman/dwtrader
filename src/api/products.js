@@ -75,6 +75,16 @@ export const copyTradingApi = {
   history: (params) => unwrap(client.get('/copy-trading/history', { params }))
 };
 
+export const nftApi = {
+  market: (params) => unwrap(client.get('/nfts', { params })),
+  mine: () => unwrap(client.get('/nfts/mine')),
+  activity: () => unwrap(client.get('/nfts/activity')),
+  get: (id) => unwrap(client.get(`/nfts/${id}`)),
+  buy: (id) => client.post(`/nfts/${id}/buy`).then((r) => r.data),
+  sell: (id, price) => client.post(`/nfts/${id}/sell`, { price }).then((r) => r.data),
+  unlist: (id) => client.post(`/nfts/${id}/unlist`).then((r) => r.data)
+};
+
 export const realEstateApi = {
   projects: (status, params) => unwrap(client.get('/real-estate/projects', { params: { status, ...params } })),
   project: (id) => unwrap(client.get(`/real-estate/projects/${encodeURIComponent(id)}`)),

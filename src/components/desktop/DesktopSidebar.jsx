@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Gem, TrendingUp, Bot, Users, Cpu, PieChart, Building2, Layers,
   ArrowDownToLine, ArrowUpFromLine, History, Snowflake, CreditCard, Wallet, Trophy,
   User, Crown, Signal, Bell, LifeBuoy, Gift, LogOut, Sparkles,
-  Banknote, Fuel, BarChart3, Landmark, Boxes, CalendarClock,
+  Banknote, Fuel, BarChart3, Landmark, Boxes, CalendarClock, Hexagon,
 } from "lucide-react";
 import { BrandLogo } from "../../lib/useBrand";
 import { useUserAuth } from "../../context/UserAuthContext";
@@ -32,6 +32,7 @@ export const NAV_GROUPS = [
     { to: "/markets/bonds", label: "Bonds & T-bills", icon: Landmark },
     { to: "/markets/etfs", label: "ETFs", icon: Boxes },
     { to: "/markets/futures", label: "Futures", icon: CalendarClock },
+    { to: "/nfts", label: "NFTs", icon: Hexagon },
   ] },
   { title: "Invest", items: [
     { to: "/invest", label: "Investing", icon: PieChart },

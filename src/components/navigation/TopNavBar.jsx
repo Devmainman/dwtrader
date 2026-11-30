@@ -18,7 +18,7 @@ const TITLES = {
   "/wallets": "Connect wallet", "/settings": "Settings", "/accountupgrade": "Upgrade", "/signal-packages": "Signal packages",
   "/notification": "Notifications", "/support": "Support", "/opensupport": "Support", "/referrals": "Refer & earn", "/payment": "Payment",
   "/signal-payment": "Payment", "/markets/forex": "Forex", "/markets/commodities": "Commodities", "/markets/indices": "Indices",
-  "/markets/bonds": "Bonds & T-bills", "/markets/etfs": "ETFs", "/markets/futures": "Futures", "/markets": "Markets"
+  "/markets/bonds": "Bonds & T-bills", "/markets/etfs": "ETFs", "/markets/futures": "Futures", "/markets": "Markets", "/nfts": "NFTs"
 };
 
 function MenuButton({ open, onClick }) {

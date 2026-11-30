@@ -55,6 +55,7 @@ import MiningPage from "./components/mining/MiningPage";
 // Wealth products
 import Investing from "./components/products/Investing";
 import Assets from "./components/products/Assets";
+import Nfts from "./components/products/Nfts";
 import Staking from "./components/products/Staking";
 import RealEstate from "./components/products/RealEstate";
 import RealEstateProject from "./components/products/RealEstateProject";
@@ -342,6 +343,7 @@ function appRoutes() {
       <Route path="/trade" element={<TradingHub />} />
       <Route path="/trademain" element={<LiveTrading />} />
       <Route path="/markets/:category" element={<LiveTrading />} />
+      <Route path="/nfts" element={<Nfts />} />
       <Route path="/copytrade" element={<CopyTradingMobile />} />
       <Route path="/copy-positions" element={<CopyTradingPositions />} />
       <Route path="/copytrade/trader/:traderId" element={<TraderProfile />} />

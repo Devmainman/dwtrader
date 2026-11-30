@@ -3,12 +3,13 @@
 // capsule bar, inset grouped lists with hairline separators.
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Wallet, Coins, LineChart, Building2, Bot, Copy, Lock, CreditCard, Cpu, PieChart } from 'lucide-react';
+import { ChevronRight, Wallet, Hexagon, Coins, LineChart, Building2, Bot, Copy, Lock, CreditCard, Cpu, PieChart } from 'lucide-react';
 import { portfolioApi } from '../../api/products';
 import { CoinIcon } from '../wallet/shared';
+import { STATIC_BASE_URL } from '../../api/config';
 import { Page, Loading, ErrorState, Empty, AnimatedNumber, useLoader, formatMoney } from './ui';
 
-const ICONS = { cash: Wallet, coins: Coins, crypto: Coins, stocks: LineChart, realEstate: Building2, trading: Bot, copyTrading: Copy, coldStorage: Lock, cards: CreditCard, mining: Cpu };
+const ICONS = { cash: Wallet, nfts: Hexagon, coins: Coins, crypto: Coins, stocks: LineChart, realEstate: Building2, trading: Bot, copyTrading: Copy, coldStorage: Lock, cards: CreditCard, mining: Cpu };
 
 /** Capsule split into segments, like iPhone Storage. Each segment grows in from the left. */
 function SegmentBar({ groups }) {
@@ -64,7 +65,7 @@ const iconTile = (group, color, src, symbol) => {
   const Icon = ICONS[group] || PieChart;
   return (
     <span className="w-8 h-8 rounded-[9px] flex items-center justify-center shrink-0 overflow-hidden" style={{ background: src ? '#2C2C2E' : color }}>
-      {src ? <img src={src} alt="" className="w-full h-full object-cover" loading="lazy" /> : <Icon className="w-[17px] h-[17px] text-white" strokeWidth={2.2} />}
+      {src ? <img src={src.startsWith('/') ? `${STATIC_BASE_URL}${src}` : src} alt="" className="w-full h-full object-cover" loading="lazy" /> : <Icon className="w-[17px] h-[17px] text-white" strokeWidth={2.2} />}
     </span>
   );
 };
