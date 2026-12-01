@@ -1,7 +1,14 @@
+// Proof of address: a utility bill, bank statement or government letter.
 import { useState } from 'react';
 import { uploadAddressProof } from '../../../api/verification';
 import UploadImageButton from './UploadImageButton';
-import { CheckCircle } from 'lucide-react';
+import StepShell, { StepError } from './StepShell';
+
+const TYPES = [
+  ['utility_bill', 'Utility bill'],
+  ['bank_statement', 'Bank statement'],
+  ['government_letter', 'Government letter']
+];
 
 export default function IDVerificationStep1({ onBack, onContinue }) {
   const [document, setDocument] = useState(null);
@@ -14,91 +21,48 @@ export default function IDVerificationStep1({ onBack, onContinue }) {
       setError('Please upload a document');
       return;
     }
-
     setLoading(true);
     setError('');
-
     try {
       const formData = new FormData();
       formData.append('document', document);
       formData.append('documentType', documentType);
-
       const response = await uploadAddressProof(formData);
-
       if (response.success) {
-        onContinue({
-          documentType,
-          documentUrl: response.data.documentUrl,
-        });
+        onContinue({ documentType, documentUrl: response.data.documentUrl });
       } else {
         setError(response.message || 'Upload failed');
       }
-    } catch (error) {
-      console.error('Upload error:', error);
-      setError(error.response?.data?.message || 'Upload failed. Please try again.');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Upload failed. Please try again.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="md:flex md:items-center md:justify-center md:gap-6">
-      {/* LEFT SIDE (Form + Upload) */}
-      <div className="w-full md:w-[570px] md:h-[574px] rounded-[24px] md:p-6 md:bg-[var(--card)] md:border md:border-white/[.07] md:flex md:flex-col space-y-4">
-        {/* Header */}
-        <div>
-          <h1 className="text-[17px] font-semibold tracking-[-0.02em] text-zinc-100">Proof of Address</h1>
-          <p className="text-[var(--fg-4)] text-[12px] mb-2">Upload a document that verifies your address</p>
-        </div>
-
-        {/* Centered Form Area */}
-        <div className="md:flex md:items-center md:justify-center">
-          <div className="w-full md:w-[350px] space-y-4">
-            <select
-              value={documentType}
-              onChange={(e) => setDocumentType(e.target.value)}
-              className="kyc-field"
-            >
-              <option value="utility_bill">Utility Bill</option>
-              <option value="bank_statement">Bank Statement</option>
-              <option value="government_letter">Government Letter</option>
-            </select>
-
-            <UploadImageButton
-              label="Upload Document"
-              onChange={setDocument}
-              preview={document}
-              onRemove={() => setDocument(null)}
-            />
-
-            {error && <p className="text-red-400 text-[12px] mt-1.5">{error}</p>}
-
-            {/* Buttons */}
-            <div className="flex gap-4 mt-6">
-              <button
-                onClick={onBack}
-                className="kyc-btn kyc-btn-ghost w-1/2"
-              >
-                Back
-              </button>
-              <button
-                onClick={handleSubmit}
-                disabled={!document || loading}
-                className="kyc-btn w-1/2"
-              >
-                {loading ? 'Uploading...' : 'Submit'}
-              </button>
-            </div>
-          </div>
-        </div>
+    <StepShell
+      title="Proof of address"
+      subtitle="Upload a recent document that shows your name and the address you entered."
+      tips={['It must be dated within the last 3 months.', 'Your full name and address must be clearly readable.', 'Photos of a screen or cropped documents can’t be accepted.']}
+      actions={<>
+        {onBack && <button type="button" onClick={onBack} disabled={loading} className="kyc-btn kyc-btn-ghost">Back</button>}
+        <button type="button" onClick={handleSubmit} disabled={!document || loading} className="kyc-btn">{loading ? 'Uploading…' : 'Submit'}</button>
+      </>}
+    >
+      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Document type">
+        {TYPES.map(([value, label]) => {
+          const on = value === documentType;
+          return (
+            <button key={value} type="button" role="radio" aria-checked={on} data-no-busy onClick={() => setDocumentType(value)}
+              className={`min-w-0 rounded-2xl border px-2 py-3 text-[12px] font-medium leading-tight transition ${on ? 'border-blue-500 bg-blue-600/12 text-blue-400' : 'border-white/10 bg-white/[.02] text-neutral-400 hover:border-white/20'}`}>
+              {label}
+            </button>
+          );
+        })}
       </div>
-
-      {/* Instructions (optional for later re-enable)
-      <div className="hidden md:block md:w-[403px] md:h-full">
-        <div className="dash-panel p-4 overflow-y-auto h-full">
-          {renderInstructions()}
-        </div>
-      </div> */}
-    </div>
+      <UploadImageButton key={documentType} label="Document" onChange={setDocument} preview={document} onRemove={() => setDocument(null)} />
+      <StepError>{error}</StepError>
+    </StepShell>
   );
 }

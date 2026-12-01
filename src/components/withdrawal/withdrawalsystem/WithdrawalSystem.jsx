@@ -2,7 +2,7 @@
 // Same flow and endpoints as before (POST /withdrawals), in the app's shared design.
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { ArrowUpFromLine, ChevronRight, ChevronLeft, CheckCircle2, AlertTriangle, Info, KeyRound } from 'lucide-react';
+import { ArrowUpFromLine, ChevronRight, ChevronLeft, CheckCircle2, AlertTriangle, Info, KeyRound, Landmark } from 'lucide-react';
 import { useUserAuth } from '../../../context/UserAuthContext';
 import { useBalance } from '../../../context/BalanceContext';
 import { API_BASE_URL, STATIC_BASE_URL } from '../../../api/config';
@@ -20,9 +20,12 @@ const STEPS = [
 ];
 
 function MethodIcon({ m, size = 36 }) {
+  // Methods saved without a real image (or with a placeholder name like "Default") get a clean icon.
+  const real = m.icon && /^(\/|https?:)/.test(m.icon);
+  const [bad, setBad] = useState(!real);
   return (
-    <span className="rounded-full bg-white/[.06] border border-white/[.08] flex items-center justify-center shrink-0 overflow-hidden" style={{ width: size, height: size }}>
-      <img src={iconOf(m)} alt="" className="w-[70%] h-[70%] object-contain" onError={(e) => { e.currentTarget.src = '/icons/default.png'; }} />
+    <span className="rounded-full bg-white/[.06] border border-white/[.08] flex items-center justify-center shrink-0 overflow-hidden text-neutral-300" style={{ width: size, height: size }}>
+      {bad ? <Landmark className="w-[45%] h-[45%]" /> : <img src={iconOf(m)} alt="" className="w-[70%] h-[70%] object-contain" onError={() => setBad(true)} />}
     </span>
   );
 }

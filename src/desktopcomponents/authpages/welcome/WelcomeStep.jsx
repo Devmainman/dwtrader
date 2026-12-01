@@ -5,19 +5,20 @@ import { useUserAuth } from '../../../context/UserAuthContext';
 import { completeProfile } from '../../../api/verification';
 import { toast } from '../../../lib/toast';
 import { API_BASE_URL } from '../../../api/config';
+import StepShell, { StepError } from './StepShell';
 
 export default function WelcomeStep({ onContinue, initialData = {} }) {
   const navigate = useNavigate();
   const { user, token, updateUserProfile, refreshToken } = useUserAuth();
 
   const [formData, setFormData] = useState({
-    firstName: initialData.firstName || '',
-    lastName: initialData.lastName || '',
+    firstName: initialData.firstName || user?.firstName || '',
+    lastName: initialData.lastName || user?.lastName || '',
     email: user?.email || initialData.email || '',
-    phoneNumber: initialData.phoneNumber || '',
-    country: initialData.country || '',
-    gender: initialData.gender || '',
-    currency: initialData.currency || '',
+    phoneNumber: initialData.phoneNumber || user?.phoneNumber || user?.mobile || '',
+    country: initialData.country || user?.country || '',
+    gender: (initialData.gender || user?.gender || '').toLowerCase(),
+    currency: initialData.currency || (user?.balance ? user?.currency : '') || '',
   });
 
   const [errors, setErrors] = useState({});
@@ -25,7 +26,7 @@ export default function WelcomeStep({ onContinue, initialData = {} }) {
   const [isFormValid, setIsFormValid] = useState(false);
   const [currencies, setCurrencies] = useState([]);
   const [countries, setCountries] = useState([]);
-  const [selectedDialCode, setSelectedDialCode] = useState('+');
+  const [selectedDialCode, setSelectedDialCode] = useState(() => (COUNTRIES.find((c) => c.code === (initialData.country || user?.country))?.dialCode) || '+1');
 
   useEffect(() => {
     const fetchCurrencies = async () => {
@@ -149,164 +150,66 @@ export default function WelcomeStep({ onContinue, initialData = {} }) {
   };
   
 
+  const label = (text, node, err) => (
+    <label className="block min-w-0">
+      <span className="block text-[12px] font-medium text-neutral-400 mb-1.5">{text}</span>
+      {node}
+      {err && <span className="block text-red-400 text-[12px] mt-1.5">{err}</span>}
+    </label>
+  );
+
   return (
-  <div className="space-y-4 ">
-
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {/* LEFT COLUMN */}
-        <div className="space-y-4">
-          {/* First Name */}
-          <input
-            type="text"
-            name="firstName"
-            value={formData.firstName}
-            onChange={handleChange}
-            placeholder="Enter your First Name"
-            className={`kyc-field ${errors.firstName ? 'is-error' : ''}`}
-          />
-          {errors.firstName && <p className="text-red-400 text-[12px] mt-1.5">{errors.firstName}</p>}
-
-          {/* Email */}
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            disabled
-            className={`kyc-field ${errors.email ? 'is-error' : ''} opacity-70`}
-          />
-          {errors.email && <p className="text-red-400 text-[12px] mt-1.5">{errors.email}</p>}
-
-          {/* Phone Number */}
-          <div className="kyc-field">
-            <select
-              value={selectedDialCode}
-              onChange={(e) => setSelectedDialCode(e.target.value)}
-              className="kyc-inner mr-2"
-            >
-              {countries.map((c) => (
-                <option key={c.code} value={c.dialCode}>
-                  {c.dialCode}
-                </option>
-              ))}
-            </select>
-            <input
-              type="tel"
-              name="phoneNumber"
-              value={formData.phoneNumber.replace(selectedDialCode, '')}
-              onChange={(e) => {
-                const fullNumber = selectedDialCode + e.target.value.replace(/\D/g, '');
-                setFormData(prev => ({ ...prev, phoneNumber: fullNumber }));
-              }}
-              placeholder="1234567890"
-              className="kyc-inner flex-1"
-            />
-          </div>
-          {errors.mobile && <p className="text-red-400 text-[12px] mt-1.5">{errors.mobile}</p>}
-
-          {/* Currency */}
-          <div className="kyc-field justify-between">
-            <select
-              name="currency"
-              value={formData.currency}
-              onChange={handleChange}
-              className="kyc-inner w-full"
-            >
-              <option value="">Select Currency</option>
-              {currencies.map((cur) => (
-                <option key={cur.code} value={cur.code}>
-                  {cur.code} - {cur.title}
-                </option>
-              ))}
-            </select>
-          </div>
-          {errors.currency && <p className="text-red-400 text-[12px] mt-1.5">{errors.currency}</p>}
-        </div>
-
-        {/* RIGHT COLUMN */}
-        <div className="space-y-4">
-          {/* Last Name */}
-          <input
-            type="text"
-            name="lastName"
-            value={formData.lastName}
-            onChange={handleChange}
-            placeholder="Enter your Last Name"
-            className={`kyc-field ${errors.lastName ? 'is-error' : ''}`}
-          />
-          {errors.lastName && <p className="text-red-400 text-[12px] mt-1.5">{errors.lastName}</p>}
-
-          {/* Country */}
-          <select
-            name="country"
-            value={formData.country}
-            onChange={(e) => {
-              const selected = countries.find(c => c.code === e.target.value);
-              setSelectedDialCode(selected?.dialCode || '+1');
-              handleChange(e);
-            }}
-            className="kyc-field"
-          >
-            <option value="">Select Country</option>
-            {countries.map((c) => (
-              <option key={c.code} value={c.code}>
-                {c.name} ({c.dialCode})
-              </option>
-            ))}
-          </select>
-          {errors.country && <p className="text-red-400 text-[12px] mt-1.5">{errors.country}</p>}
-
-          {/* Gender */}
-          <div className="kyc-field justify-between">
-            <select
-              name="gender"
-              value={formData.gender}
-              onChange={handleChange}
-              className="kyc-inner w-full"
-            >
-              <option value="">Select Gender</option>
-              <option value="male">Male</option>
-              <option value="female">Female</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-          {errors.gender && <p className="text-red-400 text-[12px] mt-1.5">{errors.gender}</p>}
-        </div>
-      </div>
-
-      {/* Continue Button */}
-      <div className="flex justify-center mt-10">
-        <button
-          type="submit"
-          disabled={loading || !isFormValid}
-          className={`kyc-btn w-full md:w-[60%] ${
-            loading || !isFormValid ? 'bg-blue-500 opacity-50 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600 transition-colors'
-          }`}
-        >
-          {loading ? 'Saving...' : 'Continue'}
+    <StepShell
+      title="Your profile"
+      subtitle="Tell us who you are. Use your name exactly as it appears on your ID."
+      actions={
+        <button type="submit" form="kyc-profile" disabled={loading || !isFormValid} className="kyc-btn">
+          {loading ? 'Saving…' : 'Continue'}
         </button>
-      </div>
-
-      {errors.general && (
-        <p className="text-red-500 text-sm text-center mt-2">
-          {errors.general}
-        </p>
-      )}
-    </form>
-
-    {/* Step Indicator moved to bottom */}
-    <div className="hidden">
-      <div className="w-full flex justify-between items-center">
-        {Array.from({ length: 3 }).map((_, index) => (
-          <div 
-            key={index} 
-            className={`h-1 flex-1 rounded-full ${index < 2 ? "bg-white" : "bg-gray-600"}`}
-          />
-        ))}
-      </div>
-    </div>
-  </div>
-);
-
+      }
+    >
+      <form id="kyc-profile" onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {label('First name', <input type="text" name="firstName" value={formData.firstName} onChange={handleChange} autoComplete="given-name" className={`kyc-field ${errors.firstName ? 'is-error' : ''}`} />, errors.firstName)}
+        {label('Last name', <input type="text" name="lastName" value={formData.lastName} onChange={handleChange} autoComplete="family-name" className={`kyc-field ${errors.lastName ? 'is-error' : ''}`} />, errors.lastName)}
+        <div className="sm:col-span-2">
+          {label('Email', <input type="email" name="email" value={formData.email} disabled className="kyc-field opacity-70" />, errors.email)}
+        </div>
+        {label('Country', (
+          <select name="country" value={formData.country} autoComplete="country"
+            onChange={(e) => { const selected = countries.find((c) => c.code === e.target.value); setSelectedDialCode(selected?.dialCode || '+1'); handleChange(e); }}
+            className={`kyc-field ${errors.country ? 'is-error' : ''}`}>
+            <option value="">Select country</option>
+            {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+          </select>
+        ), errors.country)}
+        {label('Phone number', (
+          <div className={`kyc-field ${errors.phoneNumber || errors.mobile ? 'is-error' : ''}`}>
+            <select value={selectedDialCode} onChange={(e) => setSelectedDialCode(e.target.value)} className="kyc-inner w-[72px] shrink-0" aria-label="Country code">
+              {!countries.some((c) => c.dialCode === selectedDialCode) && <option value={selectedDialCode}>{selectedDialCode}</option>}
+              {countries.map((c) => <option key={c.code} value={c.dialCode}>{c.dialCode}</option>)}
+            </select>
+            <input type="tel" name="phoneNumber" inputMode="tel" autoComplete="tel-national"
+              value={formData.phoneNumber.replace(selectedDialCode, '')}
+              onChange={(e) => { const fullNumber = selectedDialCode + e.target.value.replace(/\D/g, ''); setFormData((prev) => ({ ...prev, phoneNumber: fullNumber })); }}
+              placeholder="Phone number" className="kyc-inner flex-1 min-w-0" />
+          </div>
+        ), errors.phoneNumber || errors.mobile)}
+        {label('Gender', (
+          <select name="gender" value={formData.gender} onChange={handleChange} className={`kyc-field ${errors.gender ? 'is-error' : ''}`}>
+            <option value="">Select gender</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        ), errors.gender)}
+        {label('Account currency', (
+          <select name="currency" value={formData.currency} onChange={handleChange} className={`kyc-field ${errors.currency ? 'is-error' : ''}`}>
+            <option value="">Select currency</option>
+            {currencies.map((cur) => <option key={cur.code} value={cur.code}>{cur.code} – {cur.title}</option>)}
+          </select>
+        ), errors.currency)}
+      </form>
+      <StepError>{errors.general}</StepError>
+    </StepShell>
+  );
 }

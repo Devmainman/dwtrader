@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle } from 'lucide-react';
+import StepShell, { StepError } from './StepShell';
 import { saveAddress } from '../../../api/verification';
 import { COUNTRIES } from '../../../lib/countries';
 
@@ -50,136 +50,40 @@ export default function AddressVerificationStep({ onBack, onContinue }) {
     }
   };
 
-  const renderInstructions = () => (
-    <>
-      {[
-        `Thank you for registering with our platform! To ensure the 
-        security of your account and provide you with a seamless 
-        experience, we kindly request you to provide your address 
-        and upload a scanned copy or clear proof of address for 
-        verification purposes.`,
-        'The provided identity card should be one of the following:',
-        'Please make sure that the uploaded document clearly displays your address:',
-        `Rest assured that all information you provide will be 
-        handled with the utmost confidentiality and used solely for 
-        verification purposes in accordance with our privacy policy.`
-      ].map((text, index) => (
-        <div className="flex mb-2 items-center" key={index}>
-          <CheckCircle className="h-5 w-5 text-yellow-500 mr-2 flex-shrink-0" />
-          <p className="text-neutral-400 text-[11px]">{text}</p>
-        </div>
-      ))}
-    </>
+  const field = (name, label, placeholder, auto) => (
+    <label className="block min-w-0">
+      <span className="block text-[12px] font-medium text-neutral-400 mb-1.5">{label}</span>
+      <input type="text" name={name} value={formData[name]} onChange={handleChange} placeholder={placeholder} autoComplete={auto}
+        className={`kyc-field ${errors[name] ? 'is-error' : ''}`} />
+      {errors[name] && <span className="block text-red-400 text-[12px] mt-1.5">{errors[name]}</span>}
+    </label>
   );
 
- return (
-  <div className="md:flex md:items-start md:justify-center md:gap-6">
-    {/* LEFT PANEL */}
-    <div className="w-full md:w-[820px] md:h-[574px] rounded-[24px] md:p-6 md:bg-[var(--card)] md:border md:border-white/[.07] md:flex md:flex-col md:gap-4">
-      
-      {/* Desktop Header */}
-      <div className="hidden md:block mb-1">
-        <p className="text-[var(--fg)] font-regular mb-4">
-          You're a few steps to completing your profile
-        </p>
+  return (
+    <StepShell
+      title="Your address"
+      subtitle="Enter the address where you live. Next, you’ll upload a document that shows it."
+      tips={['Use the address shown on your bill or bank statement.', 'P.O. boxes are not accepted.', 'Your details are kept private and used only for verification.']}
+      actions={<>
+        {onBack && <button type="button" onClick={onBack} disabled={loading} className="kyc-btn kyc-btn-ghost">Back</button>}
+        <button type="button" onClick={handleSubmit} disabled={loading} className="kyc-btn">{loading ? 'Saving…' : 'Continue'}</button>
+      </>}
+    >
+      {field('street', 'Street address', 'House number and street', 'street-address')}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {field('city', 'City', 'City', 'address-level2')}
+        {field('state', 'State / Province', 'Optional', 'address-level1')}
+        {field('postalCode', 'Postal / ZIP code', 'Optional', 'postal-code')}
+        <label className="block min-w-0">
+          <span className="block text-[12px] font-medium text-neutral-400 mb-1.5">Country</span>
+          <select name="country" value={formData.country} onChange={handleChange} className={`kyc-field ${errors.country ? 'is-error' : ''}`}>
+            <option value="">Select country</option>
+            {COUNTRIES.map((c) => <option key={c.code} value={c.name}>{c.name}</option>)}
+          </select>
+          {errors.country && <span className="block text-red-400 text-[12px] mt-1.5">{errors.country}</span>}
+        </label>
       </div>
-
-      {/* Form Section */}
-      <div className="flex-1 space-y-4">
-        {/* Mobile Header */}
-        <div className="md:hidden">
-          <h1 className="text-[17px] font-semibold tracking-[-0.02em] text-zinc-100">Address Verification</h1>
-          <p className="text-[var(--fg)] text-[12px] mb-4">
-            We will need to authenticate your account credibility details with Your Address
-          </p>
-        </div>
-
-        {/* Desktop Subheading */}
-        <div className="hidden md:block">
-          <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-zinc-100">Address Verification</h2>
-          <p className="text-[var(--fg)] text-[12px] mb-4">
-            We will need to authenticate your account credibility details with Your Address
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[
-            { name: 'street', placeholder: 'Street Address' },
-            { name: 'city', placeholder: 'City' },
-            { name: 'state', placeholder: 'State/Province' },
-            { name: 'postalCode', placeholder: 'Postal/Zip Code' }
-          ].map(({ name, placeholder }) => (
-            <div key={name}>
-              <input
-                type="text"
-                name={name}
-                value={formData[name]}
-                onChange={handleChange}
-                placeholder={placeholder}
-                className={`kyc-field ${errors[name] ? 'is-error' : ''}`}
-              />
-              {errors[name] && <p className="text-red-400 text-[12px] mt-1.5">{errors[name]}</p>}
-            </div>
-          ))}
-
-          {/* Country Select in one column */}
-          <div>
-            <select
-              name="country"
-              value={formData.country}
-              onChange={handleChange}
-              className={`kyc-field ${errors.country ? 'is-error' : ''}`}
-            >
-              <option value="">Select country</option>
-              {COUNTRIES.map((c) => <option key={c.code} value={c.name}>{c.name}</option>)}
-            </select>
-            {errors.country && <p className="text-red-400 text-[12px] mt-1.5">{errors.country}</p>}
-          </div>
-        </div>
-
-        {errors.general && (
-          <p className="text-red-400 text-[12px] mt-1.5">{errors.general}</p>
-        )}
-
-        {/* Mobile Button */}
-        <div className="md:hidden flex gap-4 mt-6">
-          <div className="w-full">
-            <button
-              onClick={handleSubmit}
-              disabled={loading}
-              className="kyc-btn w-full"
-            >
-              {loading ? 'Verifying...' : 'Next'}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    {/* RIGHT COLUMN (Instructions - Desktop Only) */}
-        <div className="hidden md:block md:w-[403px] md:h-full">
-          <div className="dash-panel p-4 overflow-y-auto h-full">
-            {renderInstructions()}
-          </div>
-           <div className="flex gap-4 mt-6">
-          <div className="w-full md:max-w-[350px]">
-            <button
-              onClick={handleSubmit}
-              disabled={loading}
-              className="kyc-btn w-full"
-            >
-              {loading ? 'Verifying...' : 'Next'}
-            </button>
-          </div>
-        </div>
-
-        </div>
-
-    {/* Mobile Instructions */}
-    <div className="md:hidden mt-6 dash-panel p-4">
-      {renderInstructions()}
-    </div>
-  </div>
-);
-
+      <StepError>{errors.general}</StepError>
+    </StepShell>
+  );
 }

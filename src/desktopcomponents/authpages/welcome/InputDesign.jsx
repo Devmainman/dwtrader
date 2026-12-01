@@ -73,7 +73,6 @@ export default function InputDesign() {
         />;
       case 5: 
         return <WebcamCaptureStep 
-          onBack={() => setStep(4)}
           onContinue={(faceImage) => {
             updateVerificationData('faceImage', faceImage);
             setStep(after(5));
@@ -81,7 +80,6 @@ export default function InputDesign() {
         />;
       case 6: 
         return <AddressVerificationStep 
-          onBack={() => setStep(5)}
           onContinue={(address) => {
             updateVerificationData('addressProof', address);
             setStep(7);
@@ -89,7 +87,6 @@ export default function InputDesign() {
         />;
       case 7: 
         return <IDVerificationStep1 
-          onBack={() => setStep(6)}
           onContinue={(proof) => {
             updateVerificationData('addressProof', {
               ...verificationData.addressProof,

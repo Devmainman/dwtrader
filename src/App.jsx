@@ -56,6 +56,7 @@ import MiningPage from "./components/mining/MiningPage";
 import Investing from "./components/products/Investing";
 import Assets from "./components/products/Assets";
 import Nfts from "./components/products/Nfts";
+import { BrandLogo } from "./lib/useBrand";
 import Staking from "./components/products/Staking";
 import RealEstate from "./components/products/RealEstate";
 import RealEstateProject from "./components/products/RealEstateProject";
@@ -90,6 +91,19 @@ import { HelpIndex, HelpCategoryPage } from "./landing/Help";
 import SignupPage from "./desktopcomponents/authpages/signup/SignUpForm";
 import WelcomePage from "./desktopcomponents/authpages/welcome/InputDesign";
 
+/** Branded full-screen state for app start-up and sign-out (same look as the sign-in pages). */
+function FullScreenStatus({ text }) {
+  return (
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-5 bg-[var(--page)] text-zinc-100">
+      <span className="relative flex items-center justify-center w-16 h-16">
+        <span className="absolute inset-0 rounded-full border-2 border-white/10 border-t-blue-500 animate-spin" />
+        <BrandLogo className="w-8 h-8" />
+      </span>
+      {text && <p className="text-[14px] font-medium text-neutral-300">{text}</p>}
+    </div>
+  );
+}
+
 function AppContent() {
   const [showVerificationModal, setShowVerificationModal] = useState(false);
   const [verificationStatus, setVerificationStatus] = useState({
@@ -99,6 +113,8 @@ function AppContent() {
   // One shell for every screen size: the mobile layout (the desktop shell is retired).
   const [isMobile, setIsMobile] = useState(true);
   const [showPackagePopup, setShowPackagePopup] = useState(false);
+  // Only one dialog at a time: admin popups first, then the package upgrade, then email/phone checks.
+  const [popupsActive, setPopupsActive] = useState(false);
 
   const location = useLocation();
   const { user, loading, error, token, loggingOut } = useUserAuth();
@@ -202,26 +218,11 @@ useEffect(() => {
   useEffect(() => { paintMode(getMode(), { force: publicPage }); }, [publicPage]);
 
   // 1. Global loading first
-  if (loading.global) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-neutral-900">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-      </div>
-    );
-  }
+  if (loading.global) return <FullScreenStatus />;
 
  
 
-  if (loggingOut) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-[var(--card)] text-white">
-        <div className="text-center space-y-3">
-          <div className="animate-spin h-10 w-10 border-t-2 border-b-2 border-pink-500 rounded-full mx-auto"></div>
-          <p className="text-lg font-semibold">Logging you out...</p>
-        </div>
-      </div>
-    );
-  }
+  if (loggingOut) return <FullScreenStatus text="Signing you out…" />;
   
 
   // Public landing at "/" for everyone (and "/landing"); the dashboard lives at /dashboard.
@@ -269,14 +270,14 @@ useEffect(() => {
       {isMobile ? (
         <>
           <VerificationStatusModal
-            show={showVerificationModal}
+            show={showVerificationModal && !popupsActive && !(showPackagePopup && user?.pendingPackage)}
             onClose={() => setShowVerificationModal(false)}
             emailRequested={verificationStatus.emailRequested}
             phoneRequested={verificationStatus.phoneRequested}
           />
 
           <PackageUpgradeModal
-            show={showPackagePopup}
+            show={showPackagePopup && !popupsActive}
             onClose={() => {
               if (user?.pendingPackage?._id) {
                 localStorage.setItem(`seenPackage_${user.pendingPackage._id}`, 'true');
@@ -287,7 +288,7 @@ useEffect(() => {
           />
 
 
-          <UserPopupHandler />
+          <UserPopupHandler onActiveChange={setPopupsActive} />
           <Navbar />
           <SideBarMobile />
           {/* Desktop only (1024px+): a fixed sidebar, and the content shifted right of it. Phones are unchanged. */}
@@ -303,14 +304,14 @@ useEffect(() => {
       ) : (
         <>
          <VerificationStatusModal
-            show={showVerificationModal}
+            show={showVerificationModal && !popupsActive && !(showPackagePopup && user?.pendingPackage)}
             onClose={() => setShowVerificationModal(false)}
             emailRequested={verificationStatus.emailRequested}
             phoneRequested={verificationStatus.phoneRequested}
           />
 
           <PackageUpgradeModal
-            show={showPackagePopup}
+            show={showPackagePopup && !popupsActive}
             onClose={() => {
               if (user?.pendingPackage?._id) {
                 localStorage.setItem(`seenPackage_${user.pendingPackage._id}`, 'true');
@@ -371,6 +372,8 @@ function appRoutes() {
       <Route path="/cards/activate/:id" element={<CardActivation />} />
       <Route path="/ai-trader" element={<SmartTrader />} />
       <Route path="/wallets" element={<WalletConnect />} />
+      {/* Old or mistyped links (e.g. /login) land on the dashboard instead of an empty page. */}
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </>
   );
 }

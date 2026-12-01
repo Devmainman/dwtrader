@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
-import { Camera, RotateCw, X, CheckCircle } from 'lucide-react';
+import { Camera, RotateCw, Upload } from 'lucide-react';
+import StepShell, { StepError } from './StepShell';
 import Webcam from 'react-webcam';
 import { uploadFaceImage } from '../../../api/verification';
 import { compressImage } from '../../../lib/compressImage';
@@ -103,171 +104,77 @@ export default function WebcamCaptureStep({ onBack, onContinue }) {
     height: { ideal: 720 },
   };
 
-  const renderInstructions = () => (
-  <>
-    <p className="text-[11px] text-neutral-400 mb-2">
-      Welcome to our secure and advanced facial verification system! To ensure the highest level of security and identity verification, we kindly request you to undergo facial recognition.
-    </p>
-    <p className="text-neutral-400 text-[11px] mb-3">To get started, please follow these steps:</p>
-
-    {[
-      'Find a well-lit area with minimal shadows for the best results.',
-      'Position your face within the frame provided, ensuring your entire face is visible.',
-      'Keep your face straight and look directly into the camera.',
-      'Take a clear and unobstructed photo.',
-    ].map((item, idx) => (
-      <div className="flex mb-2 items-center" key={idx}>
-        <CheckCircle className="h-5 w-5 text-yellow-500 mr-2 flex-shrink-0" />
-        <p className="text-neutral-400 text-[11px]">{item}</p>
-      </div>
-    ))}
-
-    <p className="text-neutral-400 text-[11px] mb-3">
-      Your facial data will be handled confidentially and securely stored in compliance with privacy policies.
-    </p>
-    <p className="text-neutral-400 text-[11px] mb-3">
-      For any issues, our support team is available to assist you.
-    </p>
-  </>
-);
+  const tips = [
+    'Find a well-lit spot with no strong shadows.',
+    'Keep your whole face inside the frame and look straight at the camera.',
+    'Remove sunglasses, hats or anything covering your face.',
+    'Your photo is kept private and used only to verify your identity.'
+  ];
 
   return (
-  <div className="md:flex md:items-start md:justify-center md:gap-6">
-    {/* LEFT PANEL (Camera + Actions) */}
-    <div className="w-full md:w-[866px] lg:h-[603px] rounded-[24px] md:p-6 lg:bg-[var(--card)] lg:border lg:border-white/[.07] flex flex-col md:flex-row md:gap-6">
-      
-      {/* Camera Section (Top on mobile, Right on desktop) */}
-      <div className="w-[242px] aspect-square bg-black relative overflow-hidden self-center md:self-start mb-6 md:mb-0">
+    <StepShell
+      title="Take a selfie"
+      subtitle="We compare it with your ID to confirm it’s really you."
+      tips={tips}
+      actions={<>
+        {onBack && (
+          <button type="button" onClick={onBack} disabled={loading} className="kyc-btn kyc-btn-ghost">Back</button>
+        )}
+        {isCaptured ? (
+          <button type="button" onClick={handleUpload} disabled={loading} className="kyc-btn">
+            {loading ? 'Uploading…' : 'Use this photo'}
+          </button>
+        ) : camError ? (
+          <button type="button" onClick={() => fileRef.current?.click()} className="kyc-btn"><Camera className="w-4 h-4" />Take a selfie</button>
+        ) : (
+          <button type="button" onClick={capture} disabled={!camReady} className="kyc-btn"><Camera className="w-4 h-4" />{camReady ? 'Capture photo' : 'Starting camera…'}</button>
+        )}
+      </>}
+    >
+      <input ref={fileRef} type="file" accept="image/*" capture="user" className="hidden" onChange={onPickSelfie} />
+
+      <div className="relative w-full max-w-[320px] mx-auto aspect-square rounded-[20px] overflow-hidden bg-black border border-white/10">
         {!isCaptured ? (
           camError ? (
-            <div className="absolute inset-0 flex items-center justify-center p-4 text-center">
-              <p className="text-[11px] leading-4 text-neutral-300">{camError}</p>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
+              <Camera className="w-8 h-8 text-neutral-500" />
+              <p className="text-[12px] leading-5 text-neutral-300">{camError}</p>
             </div>
           ) : (
-          <>
-            <Webcam
-              key={facingMode}
-              audio={false}
-              ref={webcamRef}
-              screenshotFormat="image/jpeg"
-              screenshotQuality={0.9}
-              mirrored={facingMode === 'user'}
-              videoConstraints={videoConstraints}
-              onUserMedia={() => { setCamReady(true); setCamError(''); }}
-              onUserMediaError={(err) => { setCamReady(false); setCamError(cameraProblem(err)); }}
-              className="w-full h-full object-cover"
-            />
-            {!camReady && (
-              <div className="absolute inset-0 flex items-center justify-center text-[11px] text-neutral-400">Starting camera...</div>
-            )}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <div className="w-48 h-48 border-2 border-[var(--color-blue-600)] rounded-[20px] shadow-md opacity-80" />
-            </div>
-          </>
+            <>
+              <Webcam
+                key={facingMode}
+                audio={false}
+                ref={webcamRef}
+                screenshotFormat="image/jpeg"
+                screenshotQuality={0.9}
+                mirrored={facingMode === 'user'}
+                videoConstraints={videoConstraints}
+                onUserMedia={() => { setCamReady(true); setCamError(''); }}
+                onUserMediaError={(err) => { setCamReady(false); setCamError(cameraProblem(err)); }}
+                className="w-full h-full object-cover"
+              />
+              {!camReady && <div className="absolute inset-0 flex items-center justify-center text-[12px] text-neutral-400">Starting camera…</div>}
+              <div className="absolute inset-[12%] border-2 border-white/70 rounded-[999px] pointer-events-none" />
+            </>
           )
         ) : (
-          <img src={imgSrc} alt="Captured" className="w-full h-full object-cover" />
+          <img src={imgSrc} alt="Your selfie" className="w-full h-full object-cover" />
         )}
       </div>
 
-      {/* Buttons and Text Content */}
-      <div className="flex-1 flex flex-col justify-start space-y-4">
-        <h1 className="text-[17px] font-semibold tracking-[-0.02em] text-zinc-100">Webcam Capture</h1>
-        <p className="text-[var(--fg-4)] text-[12px]">
-          We will need to authenticate your account credibility details with a Face Capture
-        </p>
-
-        {error && <p className="text-red-400 text-[12px] mt-1.5">{error}</p>}
-
-        <input ref={fileRef} type="file" accept="image/*" capture="user" className="hidden" onChange={onPickSelfie} />
-
-        {!isCaptured ? (
-          <>
-            {camError ? (
-              <button
-                onClick={() => fileRef.current?.click()}
-                className="kyc-btn w-full flex items-center justify-center gap-2"
-              >
-                Take a selfie
-              </button>
-            ) : (
-              <button
-                onClick={capture}
-                disabled={!camReady}
-                className="kyc-btn w-full flex items-center justify-center gap-2 disabled:opacity-60"
-              >
-                {camReady ? 'Capture Photo' : 'Starting camera...'}
-              </button>
-            )}
-            {!camError && (
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="text-[11px] text-neutral-400 underline underline-offset-2 self-center"
-              >
-                Camera not working? Take a selfie instead
-              </button>
-            )}
-          </>
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12px]">
+        {isCaptured ? (
+          <button type="button" onClick={retake} disabled={loading} className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-zinc-100"><RotateCw className="w-3.5 h-3.5" />Retake</button>
         ) : (
-          <button
-            onClick={handleUpload}
-            disabled={loading}
-            className="kyc-btn kyc-btn-ok w-full flex items-center justify-center gap-2"
-          >
-            {loading ? 'Uploading...' : 'Upload and Verify'}
-          </button>
+          <>
+            {!camError && <button type="button" onClick={switchCamera} className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-zinc-100"><RotateCw className="w-3.5 h-3.5" />Switch camera</button>}
+            {!camError && <button type="button" onClick={() => fileRef.current?.click()} className="inline-flex items-center gap-1.5 text-neutral-300 hover:text-zinc-100"><Upload className="w-3.5 h-3.5" />Use your phone’s camera instead</button>}
+          </>
         )}
-
-        <div className="flex gap-4">
-          {!isCaptured ? (
-            <>
-              <button
-                onClick={switchCamera}
-                className="kyc-btn kyc-btn-ghost w-1/2 flex items-center justify-center"
-              >
-                Switch Camera
-              </button>
-              <button
-                onClick={onBack}
-                className="kyc-btn kyc-btn-danger w-1/2 flex items-center justify-center"
-              >
-                Cancel
-              </button>
-            </>
-          ) : (
-            <>
-              <button
-                onClick={retake}
-                className="kyc-btn kyc-btn-ghost w-1/2 flex items-center justify-center"
-              >
-                Retake
-              </button>
-              <button
-                onClick={onBack}
-                className="kyc-btn kyc-btn-danger w-1/2 flex items-center justify-center"
-              >
-                Cancel
-              </button>
-            </>
-          )}
-        </div>
       </div>
-    </div>
 
-    {/* Desktop Instruction Panel */}
-    <div className="hidden md:block md:w-[403px] md:h-[603px]">
-      <div className="dash-panel p-4 sticky top-4 overflow-y-auto h-full">
-        {renderInstructions()}
-      </div>
-    </div>
-
-    {/* Mobile Instruction Panel */}
-    <div className="md:hidden mt-6 dash-panel p-4">
-      {renderInstructions()}
-    </div>
-  </div>
-);
-
-
+      <StepError>{error}</StepError>
+    </StepShell>
+  );
 }

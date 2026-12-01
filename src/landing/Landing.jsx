@@ -329,9 +329,9 @@ export default function Landing() {
           </div>
         )}
         <div className="max-w-[1320px] mx-auto flex items-center justify-between h-16 md:h-[68px] px-5 md:px-8">
-          <a href="#top" onClick={go('top')} className="flex items-center gap-2.5 shrink-0">
-            <img src={logo} alt="" className="w-8 h-8" />
-            {brand && <span className="ld-brand">{brand}</span>}
+          <a href="#top" onClick={go('top')} className="flex items-center gap-2.5 min-w-0 mr-3">
+            <img src={logo} alt="" className="w-8 h-8 shrink-0" />
+            {brand && <span className="ld-brand truncate">{brand}</span>}
           </a>
           <nav className="hidden lg:flex items-center gap-1 text-[14px]" onMouseLeave={() => setMega(false)}>
             <div className="relative">
@@ -356,9 +356,10 @@ export default function Landing() {
             {help.length ? <a href="#faq" onClick={go('faq')} className="ld-navlink">Help Center</a> : <Link to="/help" className="ld-navlink">Help Center</Link>}
             <Link to="/blog" className="ld-navlink">Blog</Link>
           </nav>
-          <div className="flex items-center gap-2">
-            <Link to="/auth" className="ld-btn ld-btn-ghost !h-10 !px-3 sm:!px-5 !text-[14px]">Log in</Link>
-            <Link to="/signup" className="ld-btn ld-btn-light !h-10 !px-5 !text-[14px]">Get started</Link>
+          <div className="flex items-center gap-2 shrink-0">
+            {/* On phones "Log in" lives in the menu so the header never overflows. */}
+            <Link to="/auth" className="ld-btn ld-btn-ghost !h-10 !px-3 sm:!px-5 !text-[14px] max-sm:!hidden">Log in</Link>
+            <Link to="/signup" className="ld-btn ld-btn-light !h-10 !px-4 sm:!px-5 !text-[14px] whitespace-nowrap">Get started</Link>
             <button type="button" className="ld-burger inline-flex lg:hidden" onClick={() => setMenu((v) => !v)} aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu}>
               {menu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>

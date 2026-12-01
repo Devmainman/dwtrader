@@ -4,7 +4,7 @@ import { AlertTriangle } from "lucide-react";
 function BlockedNoticeModal({ reason = "Your account has been suspended due to a violation of our terms." }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm px-4">
-      <div className="bg-[var(--card)] border border-neutral-700 rounded-3xl p-6 max-w-md w-full text-center shadow-xl text-white relative">
+      <div className="bg-[var(--dash-panel,var(--card))] border border-white/10 rounded-[24px] p-6 max-w-md w-full text-center shadow-2xl text-zinc-100 relative">
         {/* Alert Icon */}
         <div className="flex justify-center mb-4">
           <div className="bg-yellow-500/10 p-4 rounded-full">
@@ -13,17 +13,17 @@ function BlockedNoticeModal({ reason = "Your account has been suspended due to a
         </div>
 
         {/* Title */}
-        <h2 className="text-xl font-semibold text-zinc-100 mb-2">Your Account Has Been Restricted</h2>
+        <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-zinc-100 mb-2">Your account is restricted</h2>
 
         {/* Reason */}
-        <p className="text-xs text-neutral-500 space-y-3 mb-5 text-left">
+        <p className="text-[13px] text-neutral-400 mb-6 whitespace-pre-line">
           {reason}
         </p>
 
         {/* Contact Support */}
         <button
           onClick={() => window.location.href = "/support"}
-          className="bg-yellow-500 text-black font-semibold py-2 px-5 rounded-full hover:bg-yellow-400 transition-all"
+          className="w-full h-11 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-[14px] font-semibold transition"
         >
           Contact Support
         </button>

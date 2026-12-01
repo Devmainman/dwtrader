@@ -1,10 +1,11 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useUserAuth } from '../context/UserAuthContext';
 import axios from 'axios';
 import { API_BASE_URL } from '../api/config';
 import { toast } from '../lib/toast';
+import { X } from 'lucide-react';
 
-export default function UserPopupHandler() {
+export default function UserPopupHandler({ onActiveChange }) {
   const { token, fetchWithAuth } = useUserAuth();
   const [assignments, setAssignments] = useState([]);
   const [currentAssignment, setCurrentAssignment] = useState(null);
@@ -20,6 +21,8 @@ export default function UserPopupHandler() {
   
   // Track completed assignments to prevent duplicates
   const [completedAssignments, setCompletedAssignments] = useState(new Set());
+  // Popups the user closed (non-blocking only): hidden until the next visit.
+  const skipped = useRef(new Set());
 
   // Assignment mapping function
   const mapAssignments = useCallback((popups) => {
@@ -51,7 +54,7 @@ export default function UserPopupHandler() {
         if (popupResponse.data.popups?.length > 0) {
           // Filter out completed assignments
           const activeAssignments = popupResponse.data.popups
-            .filter(popup => !completedAssignments.has(popup._id));
+            .filter(popup => !completedAssignments.has(popup._id) && !(skipped.current.has(popup._id) && !popup.blockProgress));
           
           const mappedAssignments = mapAssignments(activeAssignments);
           setAssignments(mappedAssignments);
@@ -347,210 +350,145 @@ export default function UserPopupHandler() {
     }
   };
 
-  // Render form field
+  // Tell the app when a popup is on screen, so other dialogs wait their turn instead of stacking.
+  const showing = !loading && assignments.length > 0 && !!currentAssignment;
+  useEffect(() => { onActiveChange?.(showing); }, [showing, onActiveChange]);
+
+  // ---------- rendering (same look as the rest of the app) ----------
+  const fieldCls = 'w-full min-h-[46px] rounded-2xl bg-white/[.04] border border-white/10 px-3.5 text-[14px] text-zinc-100 placeholder:text-neutral-500 outline-none focus:border-blue-500/60 focus:ring-4 focus:ring-blue-500/10 transition';
+  const Label = ({ field }) => (
+    <span className="block text-[12px] font-medium text-neutral-400 mb-1.5">{field.label}{field.required && <span className="text-red-400"> *</span>}</span>
+  );
+  const Err = ({ name }) => (formErrors[name] ? <span className="block text-[12px] text-red-400 mt-1.5">{formErrors[name]}</span> : null);
+  const primaryBtn = 'w-full h-12 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-[14px] font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2';
+
   const renderFormField = (field) => {
     const fieldName = field.name;
     switch (field.type.toLowerCase()) {
       case 'textarea':
         return (
-          <div key={fieldName} className="mb-4">
-            <label className="block text-stone-300 mb-1 text-xs">{field.label}{field.required && <span className="text-red-500">*</span>}</label>
-            <textarea
-              value={formData[fieldName] || ''}
-              onChange={(e) => handleFormChange(fieldName, e.target.value)}
-              className="w-full p-2 rounded bg-neutral-900 text-stone-300 border-2 border-zinc-900 focus:border-neutral-800 text-xs"
-              placeholder={field.placeholder}
-              required={field.required}
-              readOnly={field.readonly}
-              rows={4}
-            />
-            {formErrors[fieldName] && <p className="text-red-500 text-xs">{formErrors[fieldName]}</p>}
-          </div>
+          <label key={fieldName} className="block">
+            <Label field={field} />
+            <textarea value={formData[fieldName] || ''} onChange={(e) => handleFormChange(fieldName, e.target.value)} className={`${fieldCls} py-3 min-h-[110px]`}
+              placeholder={field.placeholder} required={field.required} readOnly={field.readonly} rows={4} />
+            <Err name={fieldName} />
+          </label>
         );
       case 'select':
         return (
-          <div key={fieldName} className="mb-4">
-            <label className="block text-stone-300 mb-1 text-xs">{field.label}{field.required && <span className="text-red-500">*</span>}</label>
-            <select
-              value={formData[fieldName] || ''}
-              onChange={(e) => handleFormChange(fieldName, e.target.value)}
-              className="w-full p-2 rounded bg-neutral-900 text-stone-300 border-2 border-zinc-900 focus:border-neutral-800 text-xs"
-              required={field.required}
-              disabled={field.readonly}
-            >
+          <label key={fieldName} className="block">
+            <Label field={field} />
+            <select value={formData[fieldName] || ''} onChange={(e) => handleFormChange(fieldName, e.target.value)} className={fieldCls} required={field.required} disabled={field.readonly}>
               <option value="">{field.placeholder || 'Select an option'}</option>
-              {field.options?.map(opt => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
+              {field.options?.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
             </select>
-            {formErrors[fieldName] && <p className="text-red-500 text-xs">{formErrors[fieldName]}</p>}
-          </div>
+            <Err name={fieldName} />
+          </label>
         );
       case 'checkbox':
         return (
-          <div key={fieldName} className="mb-4 flex items-center">
-            <input
-              type="checkbox"
-              checked={formData[fieldName] || false}
-              onChange={(e) => handleFormChange(fieldName, e.target.checked)}
-              className="mr-2"
-              required={field.required}
-              disabled={field.readonly}
-            />
-            <label className="text-stone-300 text-xs">{field.label}{field.required && <span className="text-red-500 ml-1">*</span>}</label>
-            {formErrors[fieldName] && <p className="text-red-500 text-xs">{formErrors[fieldName]}</p>}
+          <div key={fieldName}>
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" checked={formData[fieldName] || false} onChange={(e) => handleFormChange(fieldName, e.target.checked)}
+                className="mt-0.5 w-4 h-4 accent-blue-600" required={field.required} disabled={field.readonly} />
+              <span className="text-[13px] text-zinc-100">{field.label}{field.required && <span className="text-red-400"> *</span>}</span>
+            </label>
+            <Err name={fieldName} />
           </div>
         );
       case 'radio':
         return (
-          <div key={fieldName} className="mb-4">
-            <label className="block text-stone-300 mb-1 text-xs">{field.label}{field.required && <span className="text-red-500">*</span>}</label>
-            {field.options?.map(opt => (
-              <div key={opt.value} className="flex items-center mb-1">
-                <input
-                  type="radio"
-                  name={fieldName}
-                  value={opt.value}
-                  checked={formData[fieldName] === opt.value}
-                  onChange={(e) => handleFormChange(fieldName, e.target.value)}
-                  className="mr-2"
-                  required={field.required}
-                  disabled={field.readonly}
-                />
-                <span className="text-stone-300 text-xs">{opt.label}</span>
-              </div>
-            ))}
-            {formErrors[fieldName] && <p className="text-red-500 text-xs">{formErrors[fieldName]}</p>}
-          </div>
+          <fieldset key={fieldName}>
+            <Label field={field} />
+            <div className="space-y-2">
+              {field.options?.map((opt) => (
+                <label key={opt.value} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.02] px-3.5 py-3 cursor-pointer">
+                  <input type="radio" name={fieldName} value={opt.value} checked={formData[fieldName] === opt.value}
+                    onChange={(e) => handleFormChange(fieldName, e.target.value)} className="w-4 h-4 accent-blue-600" required={field.required} disabled={field.readonly} />
+                  <span className="text-[13px] text-zinc-100">{opt.label}</span>
+                </label>
+              ))}
+            </div>
+            <Err name={fieldName} />
+          </fieldset>
         );
       case 'file':
         return (
-          <div key={fieldName} className="mb-4">
-            <label className="block text-stone-300 mb-1 text-xs">{field.label}{field.required && <span className="text-red-500">*</span>}</label>
-            <input
-              type="file"
-              onChange={(e) => handleFormChange(fieldName, e.target.files[0])}
-              className="w-full p-2 rounded bg-neutral-900 text-stone-300 border-2 border-zinc-900 text-xs"
-              required={field.required}
-              disabled={field.readonly}
-            />
-            {formErrors[fieldName] && <p className="text-red-500 text-xs">{formErrors[fieldName]}</p>}
-          </div>
+          <label key={fieldName} className="block">
+            <Label field={field} />
+            <input type="file" onChange={(e) => handleFormChange(fieldName, e.target.files[0])} required={field.required} disabled={field.readonly}
+              className="block w-full text-[13px] text-neutral-400 file:mr-3 file:h-10 file:px-4 file:rounded-full file:border-0 file:bg-white/[.08] file:text-zinc-100 file:text-[12px] file:font-semibold" />
+            <Err name={fieldName} />
+          </label>
         );
       default:
         return (
-          <div key={fieldName} className="mb-4">
-            <label className="block text-stone-300 mb-1 text-xs">{field.label}{field.required && <span className="text-red-500">*</span>}</label>
-            <input
-              type={field.type}
-              value={formData[fieldName] || ''}
-              onChange={(e) => handleFormChange(fieldName, e.target.value)}
-              className="w-full p-2 rounded bg-neutral-900 text-stone-300 border-2 border-zinc-900 focus:border-neutral-800 text-xs"
-              placeholder={field.placeholder}
-              required={field.required}
-              readOnly={field.readonly}
-            />
-            {formErrors[fieldName] && <p className="text-red-500 text-xs">{formErrors[fieldName]}</p>}
-          </div>
+          <label key={fieldName} className="block">
+            <Label field={field} />
+            <input type={field.type} value={formData[fieldName] || ''} onChange={(e) => handleFormChange(fieldName, e.target.value)} className={fieldCls}
+              placeholder={field.placeholder} required={field.required} readOnly={field.readonly} />
+            <Err name={fieldName} />
+          </label>
         );
     }
   };
 
-  if (loading) return <div className="fixed inset-0 bg-black/50 flex items-center justify-center"><p className="text-stone-300">Loading...</p></div>;
-
-  if (!assignments.length) return null;
+  // Nothing is shown while tasks load: the app stays usable instead of a full-screen overlay.
+  if (loading || !assignments.length || !currentAssignment) return null;
 
   const isBlocking = currentAssignment?.blockProgress;
+  // Non-blocking popups can be put aside for now; they come back on the next visit.
+  const skip = () => {
+    skipped.current.add(currentAssignment._id);
+    const rest = assignments.filter((a) => a._id !== currentAssignment._id);
+    setAssignments(rest);
+    setCurrentAssignment(rest[0] || null);
+    if (rest[0]?.type === 'popup_form') initializeFormData(rest[0].itemId);
+    setError(null);
+  };
 
-  // Render payment methods as cards in a grid
   const renderPaymentMethods = () => {
-    const selectedMethod = paymentMethods.find(method => 
-      method.methodId === selectedPaymentMethod
-    );
-    
+    const selectedMethod = paymentMethods.find((method) => method.methodId === selectedPaymentMethod);
     return (
-      <div className="mb-4">
-        <label className="block text-stone-300 mb-2 text-xs">Select Payment Method</label>
-        <div className="grid grid-cols-2 gap-2">
-          {paymentMethods.map(method => (
-            <button
-              key={method._id}
-              type="button"
-              onClick={() => setSelectedPaymentMethod(method.methodId)}
-              className={`p-2 rounded-3xl border-2 flex flex-col items-left text-xs ${
-                selectedPaymentMethod === method.methodId
-                  ? 'border-neutral-800 bg-neutral-900'
-                  : 'border-zinc-900'
-              }`}
-            >
-              {method.icon && (
-                <div className="mb-1">
-                  {method.icon.startsWith('/') || method.icon.startsWith('http') ? (
-                    <img 
-                      src={method.icon} 
-                      alt={method.title} 
-                      className="w-6 h-6 object-contain"
-                    />
-                  ) : (
-                    <div className="rounded-full w-6 h-6 flex items-center justify-center">
-                      <span className="text-[10px]">{method.icon}</span>
-                    </div>
-                  )}
-                </div>
-              )}
-              <span className="text-stone-300">{method.title}</span>
-            </button>
-          ))}
-        </div>
-        
-        {/* Payment method details section */}
-        {selectedMethod && (
-          <div className="mt-4 p-3 bg-neutral-900 rounded-lg border-2 border-zinc-900">
-            <h4 className="font-medium text-stone-300 mb-2 text-xs">
-              {selectedMethod.title} Payment Details
-            </h4>
-            
-            <div className="space-y-2">
-              {selectedMethod.details?.map((detail, index) => {
-                const fieldKey = `${selectedMethod._id}-${index}`;
-                return (
-                  <div key={index} className="flex justify-between items-start">
-                    <div className="w-full">
-                      <div className="flex justify-between items-center mb-1">
-                        <span className="text-stone-400 text-xs">{detail.name}:</span>
-                        <button
-                          onClick={() => copyToClipboard(detail.value, fieldKey)}
-                          className="ml-2 text-blue-400 hover:text-blue-300 flex items-center text-[10px]"
-                        >
-                          {copiedFields[fieldKey] ? (
-                            <span className="text-green-400">Copied!</span>
-                          ) : (
-                            <span>Copy</span>
-                          )}
-                        </button>
-                      </div>
-                      <div className="bg-zinc-900 p-2 rounded mt-1 break-words">
-                        <p className="text-stone-300 text-xs">{detail.value}</p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            
-            {selectedMethod.minAmount && selectedMethod.maxAmount && (
-              <div className="mt-2 text-xs text-stone-400">
-                <p>Min: {selectedMethod.minAmount} {currentAssignment.itemId?.currency}</p>
-                <p>Max: {selectedMethod.maxAmount} {currentAssignment.itemId?.currency}</p>
-              </div>
-            )}
+      <div>
+        <p className="text-[12px] font-medium text-neutral-400 mb-1.5">Payment method</p>
+        {!paymentMethods.length ? (
+          <p className="rounded-2xl border border-white/10 px-3.5 py-3 text-[12px] text-neutral-400">No payment methods are available right now. Contact support.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            {paymentMethods.map((method) => {
+              const on = selectedPaymentMethod === method.methodId;
+              return (
+                <button key={method._id} type="button" onClick={() => setSelectedPaymentMethod(method.methodId)}
+                  className={`min-w-0 flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-left text-[12px] font-medium transition ${on ? 'border-blue-500 bg-blue-600/12 text-blue-400' : 'border-white/10 bg-white/[.02] text-zinc-100 hover:border-white/20'}`}>
+                  {method.icon && (method.icon.startsWith('/') || method.icon.startsWith('http'))
+                    ? <img src={method.icon} alt="" className="w-6 h-6 object-contain shrink-0" />
+                    : method.icon ? <span className="text-[10px] shrink-0">{method.icon}</span> : null}
+                  <span className="truncate">{method.title}</span>
+                </button>
+              );
+            })}
           </div>
         )}
-        
-        {/* Fallback when no payment methods */}
-        {!paymentMethods.length && (
-          <div className="text-center py-3">
-            <p className="text-red-500 text-xs">No payment methods available</p>
+        {selectedMethod && (
+          <div className="mt-3 rounded-2xl border border-white/10 bg-white/[.02] divide-y divide-white/[.06]">
+            {selectedMethod.details?.map((detail, index) => {
+              const fieldKey = `${selectedMethod._id}-${index}`;
+              return (
+                <div key={index} className="px-3.5 py-2.5 flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-neutral-500">{detail.name}</p>
+                    <p className="text-[13px] text-zinc-100 break-all">{detail.value}</p>
+                  </div>
+                  <button type="button" onClick={() => copyToClipboard(detail.value, fieldKey)} className="shrink-0 text-[12px] font-semibold text-blue-400 hover:text-blue-300">
+                    {copiedFields[fieldKey] ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+              );
+            })}
+            {selectedMethod.minAmount && selectedMethod.maxAmount && (
+              <p className="px-3.5 py-2.5 text-[11px] text-neutral-500">Min {selectedMethod.minAmount} · Max {selectedMethod.maxAmount} {currentAssignment.itemId?.currency}</p>
+            )}
           </div>
         )}
       </div>
@@ -558,88 +496,60 @@ export default function UserPopupHandler() {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-[var(--card)] rounded-[20px] text-stone-300 p-4 w-full max-w-md border-2 border-zinc-900">
-        {error && <div className="bg-red-500 p-2 mb-3 rounded text-xs">{error}</div>}
-        {currentAssignment && (
-          <>
-            <h3 className="text-[16px] font-bold mb-3 text-[#8D6612] text-left">{currentAssignment.title}</h3>
-            {currentAssignment.type === 'popup_form' && (
-              <form onSubmit={handleFormSubmit}>
-                <p className="text-stone-400 mb-3 text-xs text-center">{currentAssignment.itemId?.description}</p>
-                {currentAssignment.itemId?.fields.map(renderFormField)}
-                <div className="flex justify-center mt-3">
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="inline-flex items-center gap-1.5 px-5 py-1 rounded-3xl border-2 border-solid min-w-auto border-neutral-800 text-xs"
-                  >
-                    {submitting ? 'Submitting...' : 'Submit'}
-                  </button>
-                </div>
-              </form>
+    <div className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-[2px] sm:p-4">
+      <div role="dialog" aria-modal="true" aria-label={currentAssignment.title}
+        className="w-full sm:max-w-md max-h-[92dvh] overflow-y-auto rounded-t-[28px] sm:rounded-[24px] bg-[var(--dash-panel,var(--card))] border border-white/10 text-zinc-100 shadow-2xl">
+        <div className="sticky top-0 z-10 bg-[var(--dash-panel,var(--card))] px-5 pt-5 pb-3 border-b border-white/[.06]">
+          <span className="sm:hidden block mx-auto mb-3 h-1 w-10 rounded-full bg-white/15" aria-hidden />
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="text-[17px] font-semibold tracking-[-0.01em]">{currentAssignment.title}</h3>
+            {!isBlocking && (
+              <button type="button" onClick={skip} aria-label="Close" className="shrink-0 -mr-1 -mt-1 w-8 h-8 rounded-full flex items-center justify-center text-neutral-400 hover:text-zinc-100 hover:bg-white/[.06]">
+                <X className="w-4 h-4" />
+              </button>
             )}
-            {currentAssignment.type === 'popup_invoice' && (
-              <form onSubmit={handleInvoicePayment}>
-                <p className="text-[var(--fg-3)] mb-3 text-[10px] text-left">{currentAssignment.itemId?.description}</p>
-                <p className="mb-3 text-[16px] font-semibold text-left">
-                  Amount: {currentAssignment.itemId?.amount} {currentAssignment.itemId?.currency}
-                </p>
-                
-                {/* Payment method grid */}
-                {renderPaymentMethods()}
-                
-                <div className="mb-3">
-                  <label className="block text-stone-300 mb-1 text-xs">Payment Proof</label>
-                  <input
-                    type="file"
-                    onChange={(e) => setPaymentProof(e.target.files[0])}
-                    className="w-full p-1 rounded bg-neutral-900 text-stone-300 border-2 border-zinc-900 text-xs"
-                    required
-                  />
-                  <p className="text-[10px] text-stone-500 mt-1">
-                    JPEG, PNG, or PDF (max 5MB)
-                  </p>
-                </div>
-                <div className="flex justify-center mt-3">
-                  <button
-                    type="submit"
-                    disabled={submitting || !selectedPaymentMethod || !paymentProof}
-                    className="inline-flex items-center gap-1.5 px-5 py-1 rounded-3xl border-2 border-solid min-w-auto border-neutral-800 text-xs"
-                  >
-                    {submitting ? 'Submitting...' : 'Pay Now'}
-                  </button>
-                </div>
-              </form>
-            )}
-            {currentAssignment.type === 'popup_message' && (
-              <>
-                <p className="text-stone-400 mb-10 text-[10px] flex item-start">{currentAssignment.itemId?.description}</p>
-                {currentAssignment.itemId?.filePath && (
-                  console.log("Rendering message popup", submitting, currentAssignment.itemId?.acknowledged),
-                  <p className="text-blue-400 mb-3 text-center">
-                    <a 
-                      href={currentAssignment.itemId?.filePath} 
-                      className="text-xs underline"
-                    >
-                      View Attachment
-                    </a>
-                  </p>
-                )}
-                <div className="flex justify-end mt-3">
-                <button
-                  onClick={handleMessageAck}
-                  disabled={submitting}
-                  className="inline-flex text-right gap-1.5 px-5 py-3 rounded-full bg-[var(--color-blue-600)] min-w-auto border-neutral-800 text-[12px]"
-                >
-                  {submitting ? 'Acknowledging...' : 'Acknowledge'}
-                </button>
-                </div>
-              </>
-            )}
-            {isBlocking && <p className="text-red-500 mt-3 text-center text-xs">Complete this to proceed</p>}
-          </>
-        )}
+          </div>
+          {isBlocking && <p className="text-[12px] text-amber-300 mt-1">Please complete this to continue using your account.</p>}
+        </div>
+        <div className="px-5 py-4 space-y-4">
+          {error && <p role="alert" className="rounded-xl bg-red-500/10 border border-red-500/20 px-3 py-2 text-[12px] text-red-400">{error}</p>}
+
+          {currentAssignment.type === 'popup_form' && (
+            <form onSubmit={handleFormSubmit} className="space-y-4">
+              {currentAssignment.itemId?.description && <p className="text-[13px] text-neutral-400 whitespace-pre-line">{currentAssignment.itemId.description}</p>}
+              {currentAssignment.itemId?.fields.map(renderFormField)}
+              <button type="submit" disabled={submitting} className={primaryBtn}>{submitting ? 'Submitting…' : 'Submit'}</button>
+            </form>
+          )}
+
+          {currentAssignment.type === 'popup_invoice' && (
+            <form onSubmit={handleInvoicePayment} className="space-y-4">
+              {currentAssignment.itemId?.description && <p className="text-[13px] text-neutral-400 whitespace-pre-line">{currentAssignment.itemId.description}</p>}
+              <div className="rounded-2xl bg-white/[.03] border border-white/[.06] px-4 py-3 flex items-center justify-between">
+                <span className="text-[12px] text-neutral-400">Amount due</span>
+                <span className="text-[18px] font-semibold tabular-nums">{currentAssignment.itemId?.amount} {currentAssignment.itemId?.currency}</span>
+              </div>
+              {renderPaymentMethods()}
+              <label className="block">
+                <span className="block text-[12px] font-medium text-neutral-400 mb-1.5">Payment proof</span>
+                <input type="file" accept="image/jpeg,image/png,application/pdf" onChange={(e) => setPaymentProof(e.target.files[0])} required
+                  className="block w-full text-[13px] text-neutral-400 file:mr-3 file:h-10 file:px-4 file:rounded-full file:border-0 file:bg-white/[.08] file:text-zinc-100 file:text-[12px] file:font-semibold" />
+                <span className="block text-[11px] text-neutral-500 mt-1.5">JPEG, PNG or PDF, up to 5 MB.</span>
+              </label>
+              <button type="submit" disabled={submitting || !selectedPaymentMethod || !paymentProof} className={primaryBtn}>{submitting ? 'Submitting…' : 'Pay now'}</button>
+            </form>
+          )}
+
+          {currentAssignment.type === 'popup_message' && (
+            <div className="space-y-4">
+              {currentAssignment.itemId?.description && <p className="text-[13px] text-neutral-300 whitespace-pre-line">{currentAssignment.itemId.description}</p>}
+              {currentAssignment.itemId?.filePath && (
+                <a href={currentAssignment.itemId.filePath} target="_blank" rel="noreferrer" className="inline-flex text-[13px] font-semibold text-blue-400 hover:text-blue-300">View attachment</a>
+              )}
+              <button type="button" onClick={handleMessageAck} disabled={submitting} className={primaryBtn}>{submitting ? 'Please wait…' : 'Got it'}</button>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

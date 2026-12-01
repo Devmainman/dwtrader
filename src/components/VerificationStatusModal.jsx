@@ -1,46 +1,26 @@
-import React from 'react';
-import { X } from 'lucide-react';
+// Asks the user to confirm their email and/or phone when the admin requested it.
+import { MailCheck, Smartphone } from 'lucide-react';
+import { Modal, Button } from './products/ui';
 
 const VerificationStatusModal = ({ show, onClose, emailRequested, phoneRequested }) => {
   if (!show) return null;
-
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 bg-opacity-60 flex items-center justify-center">
-      <div className="bg-[var(--card)] text-white rounded-2xl shadow-2xl w-[90%] max-w-md p-6 relative">
-        {/* Close icon */}
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-neutral-400 hover:text-white transition"
-          aria-label="Close"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        <h2 className="text-[12px] font-semibold text-white mb-4">Action Required</h2>
-
-        <div className="space-y-3 text-[10px] text-yellow-500">
-          {emailRequested && (
-            <p>
-              Please verify your <span className="text-white font-medium">email address</span>. Check your inbox or contact support if you haven’t received a link.
-            </p>
-          )}
-          {phoneRequested && (
-            <p>
-              Please verify your <span className="text-white font-medium">phone number</span>. You may receive a code or be prompted to verify it shortly.
-            </p>
-          )}
-        </div>
-          <div className='flex text-[12px] justify-end'>
-          <button
-          onClick={onClose}
-          className="mt-6 w-[80px] bg-blue-600 text-white font-medium px-4 py-2 rounded-full hover:bg-blue-700 transition"
-        >
-          Got it
-        </button>
+    <Modal open title="Action required" onClose={onClose} footer={<Button className="w-full h-11" onClick={onClose}>Got it</Button>}>
+      <div className="space-y-3">
+        {emailRequested && (
+          <div className="flex gap-3 rounded-2xl bg-white/[.03] border border-white/[.06] p-3.5">
+            <MailCheck className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
+            <p className="text-[13px] text-neutral-300"><span className="font-semibold text-zinc-100">Verify your email address.</span> Check your inbox for the link, or contact support if it hasn’t arrived.</p>
           </div>
-       
+        )}
+        {phoneRequested && (
+          <div className="flex gap-3 rounded-2xl bg-white/[.03] border border-white/[.06] p-3.5">
+            <Smartphone className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
+            <p className="text-[13px] text-neutral-300"><span className="font-semibold text-zinc-100">Verify your phone number.</span> You’ll receive a code, or be asked to confirm it shortly.</p>
+          </div>
+        )}
       </div>
-    </div>
+    </Modal>
   );
 };
 
