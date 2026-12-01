@@ -17,6 +17,7 @@ const FILTERS = [
   ['trade,copy_trade,stock', 'Trading'],
   ['staking,mining,real_estate,cold_storage', 'Earn'],
   ['referral_bonus,reward', 'Rewards'],
+  ['nft', 'NFTs'],
   ['card,upgrade,signal', 'Other']
 ];
 const STATUS = { completed: 'text-emerald-400', pending: 'text-amber-400', failed: 'text-red-400', cancelled: 'text-neutral-500' };

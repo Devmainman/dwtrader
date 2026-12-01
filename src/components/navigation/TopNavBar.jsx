@@ -8,6 +8,7 @@ import LanguageDropdown from "./LanguageDropdown";
 import NotificationDropdown from "../notification/NotificationDropdown";
 import ModeToggle from "./ModeToggle";
 import useBrand from "../../lib/useBrand";
+import UserAvatar from "../UserAvatar";
 import { BrandLogo } from "../../lib/useBrand";
 
 const TITLES = {
@@ -61,7 +62,7 @@ const TopNavBar = () => {
         <LanguageDropdown variant="icon" />
         <ModeToggle />
         <NotificationDropdown />
-        <Link to="/settings" aria-label="Your profile and settings" className="topbar-avatar">{initials}</Link>
+        <Link to="/settings" aria-label="Your profile and settings" className="topbar-avatar overflow-hidden"><UserAvatar user={user} className="w-full h-full rounded-full flex items-center justify-center" /></Link>
       </div>
     </header>
   );

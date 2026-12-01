@@ -10,6 +10,7 @@ import { Page, Panel, Tabs, formatMoney } from "../products/ui";
 import { useUserAuth } from "../../context/UserAuthContext";
 import { API_BASE_URL, STATIC_BASE_URL } from "../../api/config";
 import { toast } from "../../lib/toast";
+import { useMyPhoto } from "../UserAvatar";
 import { ModeSwitch } from "../navigation/ModeToggle";
 import useMode from "../../hooks/useMode";
 import PersonalInformation from "./PersonalInformation";
@@ -48,8 +49,7 @@ function Header({ me, stats }) {
   const cur = me?.currency || "USD";
   const name = me ? `${me.firstName || ""} ${me.lastName || ""}`.trim() || "User" : "";
   const initials = name.split(" ").map((s) => s[0]).join("").slice(0, 2).toUpperCase();
-  const face = me?.verification?.faceImage;
-  const avatar = face ? `${STATIC_BASE_URL}/Uploads/face_images/${face}` : null;
+  const avatar = useMyPhoto(me) || null;
   const copy = () => navigator.clipboard?.writeText(me.accountId).then(() => { setCopied(true); toast.success("Account ID copied"); setTimeout(() => setCopied(false), 1400); });
   return (
     <section className="dash-panel">

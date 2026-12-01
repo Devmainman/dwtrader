@@ -10,6 +10,7 @@ import { NAV_GROUPS } from "../desktop/DesktopSidebar";
 import { ModeSwitch } from "../navigation/ModeToggle";
 import { formatMoney } from "../products/ui";
 import useBrand from "../../lib/useBrand";
+import UserAvatar from "../UserAvatar";
 import { BrandLogo } from "../../lib/useBrand";
 
 function SideBar() {
@@ -81,7 +82,7 @@ function SideBar() {
           {/* You */}
           <Link to="/settings" className="drawer-item block dash-panel !rounded-[20px] p-3.5 mb-4" style={{ animationDelay: "40ms" }}>
             <div className="flex items-center gap-3">
-              <span className="topbar-avatar !w-11 !h-11 !text-[14px]">{initials}</span>
+              <span className="topbar-avatar !w-11 !h-11 !text-[14px] overflow-hidden"><UserAvatar user={user} className="w-full h-full rounded-full flex items-center justify-center" /></span>
               <div className="flex-1 min-w-0">
                 <p className="text-[13px] font-semibold text-zinc-100 truncate">{name}</p>
                 <p className="text-[11px] text-neutral-500 tabular-nums">{balance?.currency ? formatMoney(balance.balance || 0, balance.currency) : ""}</p>

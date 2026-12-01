@@ -8,6 +8,7 @@ import {
   User, Crown, Signal, Bell, LifeBuoy, Gift, LogOut, Sparkles,
   Banknote, Fuel, BarChart3, Landmark, Boxes, CalendarClock, Hexagon,
 } from "lucide-react";
+import UserAvatar from "../UserAvatar";
 import { BrandLogo } from "../../lib/useBrand";
 import { useUserAuth } from "../../context/UserAuthContext";
 import { API_BASE_URL } from "../../api/config";
@@ -103,9 +104,7 @@ export default function DesktopSidebar() {
 
       <div className="shrink-0 border-t border-white/5 p-3">
         <div className="flex items-center gap-3 px-2 py-2">
-          <span className="w-8 h-8 rounded-full bg-blue-600/20 text-blue-300 flex items-center justify-center text-xs font-semibold shrink-0">
-            {(name || "?").slice(0, 1).toUpperCase()}
-          </span>
+          <UserAvatar user={user} className="w-8 h-8 rounded-full shrink-0" initialsClassName="bg-blue-600/20 text-blue-300 flex items-center justify-center text-xs font-semibold" />
           <div className="min-w-0 flex-1">
             <p className="text-[13px] font-medium truncate">{name || "Your account"}</p>
             {user?.email && name !== user.email && <p className="text-[11px] text-neutral-500 truncate">{user.email}</p>}
