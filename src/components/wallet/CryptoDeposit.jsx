@@ -144,7 +144,7 @@ export default function CryptoDeposit() {
                 </label>
                 {formError && <p className="text-xs text-red-400">{formError}</p>}
                 <button type="button" onClick={submit} disabled={busy} className="w-full h-11 rounded-2xl bg-blue-600 text-white text-sm font-medium flex items-center justify-center gap-2 hover:bg-blue-500 disabled:opacity-60 transition">
-                  {busy && <Loader2 className="w-4 h-4 animate-spin" />}I&apos;ve sent {qty(amountNum) !== '0' ? `${qty(amountNum)} ` : ''}{coin.symbol}
+                  {busy && <Loader2 className="w-4 h-4 animate-spin" />}Done
                 </button>
                 <p className="text-[11px] text-neutral-500 flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5" />We check the transfer on the blockchain before crediting your {coin.symbol} wallet. Each transaction can be credited only once.</p>
               </section>

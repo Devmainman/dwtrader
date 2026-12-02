@@ -71,7 +71,7 @@ export default function AssetList({ data, hidden, limit = 6 }) {
   return (
     <section>
       <div className="flex items-center justify-between mb-1 px-1">
-        <p className="text-sm font-semibold text-zinc-100">Assets</p>
+        <p className="text-sm font-semibold text-zinc-100">My assets</p>
         <button type="button" onClick={() => navigate('/wallet')} className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-0.5">View all assets<ChevronRight className="w-3.5 h-3.5" /></button>
       </div>
       {!data ? (

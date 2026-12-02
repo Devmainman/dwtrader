@@ -16,7 +16,7 @@ import { API_BASE_URL } from "../../api/config";
 export const NAV_GROUPS = [
   { title: null, items: [
     { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { to: "/assets", label: "Assets", icon: Gem },
+    { to: "/assets", label: "My assets", icon: Gem },
   ] },
   { title: "Trade", items: [
     { to: "/trademain", label: "Live trading", icon: TrendingUp },

@@ -4,7 +4,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Landmark, Bitcoin, ChevronRight } from 'lucide-react';
-import PaymentSystem from '../Deposite/payment/PaymentSystem';
+import PaymentSystem, { useDepositSystem } from '../Deposite/payment/PaymentSystem';
+import { useUserAuth } from '../../context/UserAuthContext';
 import { cryptoApi } from '../../api/products';
 import { CoinIcon } from './shared';
 
@@ -13,6 +14,9 @@ export default function DepositChooser() {
   const [params] = useSearchParams();
   const [opts, setOpts] = useState(undefined);
   const fiatOnly = params.get('method') === 'fiat';
+  const { token } = useUserAuth();
+  const bank = useDepositSystem(token);
+  const bankOff = bank && bank.enabled === false;
   useEffect(() => { if (!fiatOnly) cryptoApi.depositOptions().then(setOpts).catch(() => setOpts(null)); }, [fiatOnly]);
 
   if (fiatOnly || opts === null || (opts && (!opts.enabled || !opts.assets.length))) return <PaymentSystem />;
@@ -32,7 +36,7 @@ export default function DepositChooser() {
             <span className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0"><Landmark className="w-5 h-5" /></span>
             <span className="flex-1 min-w-0">
               <span className="block text-sm font-semibold">Bank & payment methods</span>
-              <span className="block text-[11px] text-neutral-500 mt-0.5">Added to your {opts.currency || 'fiat'} balance once confirmed</span>
+              <span className={`block text-[11px] mt-0.5 ${bankOff ? 'text-amber-400' : 'text-neutral-500'}`}>{bankOff ? 'Currently unavailable' : `Added to your ${opts.currency || 'fiat'} balance once confirmed`}</span>
             </span>
             <ChevronRight className="w-4 h-4 text-neutral-500" />
           </button>

@@ -65,7 +65,7 @@ function Header({ me, stats }) {
           )}
         </div>
         <Link to="/accountupgrade" className="shrink-0 flex items-center gap-1 h-8 pl-3 pr-2 rounded-full bg-blue-600/12 border border-blue-500/20 text-[11px] font-semibold text-blue-400 hover:bg-blue-600/20 transition">
-          {me?.accountTypeName || "Basic"}<ChevronRight className="w-3.5 h-3.5" />
+          {me?.accountTypeName || ""}<ChevronRight className="w-3.5 h-3.5" />
         </Link>
       </div>
       <dl className="grid grid-cols-3 border-t border-white/[.06]">

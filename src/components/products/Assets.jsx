@@ -80,7 +80,7 @@ export default function Assets() {
   const up = pnl >= 0;
 
   return (
-    <Page title="Assets" subtitle="Everything you hold, valued in your currency.">
+    <Page title="My assets" subtitle="Everything you hold, valued in your currency.">
       {loading && !data ? <Loading rows={5} /> : error ? <ErrorState message={error} onRetry={reload} /> : (
         <div className="flex flex-col gap-7 lg:grid lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] lg:gap-8 lg:items-start">
           {/* Summary */}

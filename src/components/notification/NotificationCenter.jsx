@@ -3,9 +3,25 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Bell, ShieldAlert, ArrowDownLeft, ArrowUpRight, Users, Layers, Building2, CreditCard, Mail, Sparkles,
-  Receipt, Settings2, Trash2, MailOpen, ChevronRight, Hexagon
+  Receipt, Settings2, Trash2, MailOpen, ChevronRight, Hexagon, Paperclip, FileText, Download
 } from 'lucide-react';
 import { useNotificationStore } from '../../context/NotificationContext';
+import { STATIC_BASE_URL } from '../../api/config';
+
+const fileUrl = (u) => (/^https?:/.test(u) ? u : `${STATIC_BASE_URL}${u}`);
+
+/** Pictures and PDFs the admin attached to a message. */
+function Attachments({ files }) {
+  return (
+    <div className="flex flex-wrap gap-2 pl-[68px] pr-4 pb-3">
+      {files.map((f, i) => (String(f.type || '').startsWith('image/')
+        ? <a key={i} href={fileUrl(f.url)} target="_blank" rel="noreferrer" className="block w-24 h-24 rounded-xl overflow-hidden border border-white/10 bg-white/[.04]" title={f.name}><img src={fileUrl(f.url)} alt={f.name} className="w-full h-full object-cover" loading="lazy" /></a>
+        : <a key={i} href={fileUrl(f.url)} target="_blank" rel="noreferrer" download={f.name} className="inline-flex items-center gap-2 h-10 max-w-full px-3 rounded-xl border border-white/10 bg-white/[.04] text-[12px] text-zinc-100 hover:bg-white/[.08]">
+            <FileText className="w-4 h-4 text-red-400 shrink-0" /><span className="truncate max-w-[180px]">{f.name}</span><Download className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
+          </a>))}
+    </div>
+  );
+}
 import { Page, Button, Tabs, Loading, ErrorState, Empty } from '../products/ui';
 
 const TYPE = {
@@ -73,8 +89,10 @@ function Row({ n, expanded, onToggle }) {
             <span className="text-[10px] text-neutral-500 shrink-0">{timeAgo(n.createdAt)}</span>
           </div>
           {n.content && <p className={`text-xs text-neutral-400 leading-relaxed mt-0.5 ${expanded ? 'whitespace-pre-line' : 'line-clamp-2'}`}>{n.content}</p>}
+          {!expanded && n.metadata?.attachments?.length > 0 && <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-neutral-500"><Paperclip className="w-3 h-3" />{n.metadata.attachments.length} attachment{n.metadata.attachments.length === 1 ? '' : 's'}</p>}
         </div>
       </button>
+      {expanded && n.metadata?.attachments?.length > 0 && <Attachments files={n.metadata.attachments} />}
       {expanded && (
         <div className="flex flex-wrap items-center gap-2 pl-[68px] pr-4 pb-3 -mt-1">
           {n.link && (

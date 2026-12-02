@@ -90,7 +90,7 @@ function SideBar() {
               <ChevronRight className="w-4 h-4 text-neutral-500" />
             </div>
             <div className="mt-3 flex items-center justify-between rounded-xl bg-blue-600/10 border border-blue-500/15 px-3 py-2">
-              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-400"><Crown className="w-3.5 h-3.5" />{user?.accountTypeName || "Basic"} plan</span>
+              <span className="flex items-center gap-1.5 text-[11px] font-semibold text-blue-400"><Crown className="w-3.5 h-3.5" />{user?.accountTypeName || ""}</span>
               <span className="text-[11px] text-neutral-400">Upgrade</span>
             </div>
           </Link>

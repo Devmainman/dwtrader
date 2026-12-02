@@ -3,7 +3,7 @@
 // Prices come from the server's quotes; the chart's history from Binance (crypto) or the
 // server's candles (forex, commodities, indices, bonds, ETFs, futures from the admin's catalog).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useSearchParams } from 'react-router-dom';
 import { CandlestickChart, Search, X, ChevronDown, Star, TrendingUp, TrendingDown, Activity } from 'lucide-react';
 import { marketApi, apiError } from '../../api/products';
 import { useUserAuth } from '../../context/UserAuthContext';
@@ -336,6 +336,12 @@ function useInstrumentGroups() {
 export default function LiveTrading() {
   const { user, refreshUser } = useUserAuth();
   const { category } = useParams(); // /markets/:category opens that market type
+  const [query] = useSearchParams();   // ?symbol=ZEC/USDT opens that coin (e.g. from the dashboard's Markets)
+  const linked = useMemo(() => {
+    const s = String(query.get('symbol') || '').toUpperCase();
+    const mm = s.match(/^([A-Z0-9]{2,12})\/(USDT)$/);
+    return mm ? { symbol: s, base: mm[1], quote: 'USDT', binanceSymbol: `${mm[1]}USDT`, type: 'crypto', image: query.get('icon') || '' } : null;
+  }, [query]);
   const instruments = useInstrumentGroups();
   // Crypto lists stay as they are; the catalog's categories (Forex, Commodities, Indices, Bonds,
   // ETFs, Futures) come from the server, so admins decide what is listed.
@@ -354,7 +360,8 @@ export default function LiveTrading() {
   const [group, setGroup] = useState('Popular');
   const routeLabel = category && CATEGORY_LABEL[category];
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState('BTC/USDT');
+  const [selected, setSelected] = useState(() => linked?.symbol || 'BTC/USDT');
+  useEffect(() => { if (linked) setSelected(linked.symbol); }, [linked]);
   const [favorites, setFavorites] = useState(() => { try { return JSON.parse(localStorage.getItem('cryptoFavorites') || '[]'); } catch { return []; } });
   const [panel, setPanel] = useState('positions');
   const [positions, setPositions] = useState(null);
@@ -364,8 +371,9 @@ export default function LiveTrading() {
   const allPairs = useMemo(() => {
     const map = new Map();
     Object.values(catalog).flat().forEach((p) => map.set(p.symbol, p));
+    if (linked && !map.has(linked.symbol)) map.set(linked.symbol, linked); // coins not in the lists still open
     return map;
-  }, [catalog]);
+  }, [catalog, linked]);
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     const base = q ? [...allPairs.values()] : group === 'Favourites' ? [...allPairs.values()].filter((p) => favorites.includes(p.symbol)) : catalog[group] || [];

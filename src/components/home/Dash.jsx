@@ -422,7 +422,7 @@ export function Assets({ limit = 5 }) {
   const rows = data ? [{ a: data.fiat, fiat: true }, ...coins.map((a) => ({ a, fiat: false }))] : [];
   return (
     <section className="dash-panel px-4 pt-4 pb-2">
-      <SectionHead title="Assets" note={data ? (data.assets.length + 1) : null} action="All assets" onAction={() => navigate('/wallet')} />
+      <SectionHead title="My assets" note={data ? (data.assets.length + 1) : null} action="All assets" onAction={() => navigate('/wallet')} />
       {!data ? <div className="space-y-2 py-2">{[0, 1, 2, 3].map((i) => <div key={i} className="h-11 rounded-xl skeleton" />)}</div> : (
         <ul className="divide-y divide-white/[.06]">
           {rows.map(({ a, fiat }) => (
@@ -455,7 +455,8 @@ export function Assets({ limit = 5 }) {
 /* ================================ markets ================================ */
 
 const STABLE = new Set(['USDT', 'USDC', 'DAI', 'FDUSD', 'TUSD', 'USDP', 'USDE', 'PYUSD']);
-const openCoin = (navigate, a) => navigate(a.enabled ? `/convert?direction=fiat_to_crypto&coin=${a.symbol}` : '/trademain');
+// A market opens that coin on the Live Trade screen (chart, price and order ticket).
+const openCoin = (navigate, a) => navigate(`/trademain?symbol=${encodeURIComponent(`${a.symbol}/USDT`)}${a.icon ? `&icon=${encodeURIComponent(a.icon)}` : ''}`);
 
 export function Markets({ rows = 6 }) {
   const navigate = useNavigate();
