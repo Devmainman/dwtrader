@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 
-import { Portfolio, ActionBar, Assets, Markets, Activity, TopExperts } from "./Dash";
+import { Portfolio, ActionBar, Assets, Markets, Activity, CopyTrades } from "./Dash";
 import MarketOverview from "./MarketOverview";
 import TradingChart from "./TradingChart";
 import { useDesktop, DesktopPositions } from "../desktop/DashboardExtras";
@@ -25,7 +25,7 @@ function HomeDashboard() {
             <Label>Trade</Label>
             <TradingChart />
             <DesktopPositions />
-            <TopExperts />
+            <CopyTrades limit={6} />
           </div>
           <div className="w-[340px] xl:w-[360px] shrink-0 space-y-4 lg:sticky lg:top-[84px]">
             <ActionBar />
@@ -48,7 +48,7 @@ function HomeDashboard() {
         <Label>Trade</Label>
         <MarketOverview />
         <TradingChart />
-        <TopExperts />
+        <CopyTrades limit={4} />
       </div>
     </section>
   );

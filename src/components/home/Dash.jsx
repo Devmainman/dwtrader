@@ -12,8 +12,7 @@ import { AssetSheet } from '../wallet/AssetList';
 import { useAllAssets, kindLabel, priceText } from '../wallet/allAssets';
 import QuickActionsSheet from './QuickActionsSheet';
 import { cryptoApi, copyTradingApi } from '../../api/products';
-import { Avatar, TraderName, StatusDot, Sparkline as TraderSparkline, compact } from '../copytrade/shared';
-import CopyModal from '../copytrade/CopyModal';
+import { Avatar } from '../copytrade/shared';
 import { useUserAuth } from '../../context/UserAuthContext';
 import Duo from '../icons/Duo';
 
@@ -503,85 +502,115 @@ function OtherAssetRow({ x, cur, hidden, onOpen }) {
   );
 }
 
-/* ============================== top experts ============================== */
+/* ============================= copy trading ============================= */
 
-// Every expert trader, best performers first, in a row that scrolls sideways — the same list as
-// Copy trading → Top Experts. Tap a card for the trader's profile, "Copy" to start copying,
-// "View all" for the Copy trading page.
-export function TopExperts() {
-  const navigate = useNavigate();
-  const { user } = useUserAuth();
+/** Live copy trading: every open copied trade (newest first), refreshed every 15 s. */
+function useCopies() {
   const [data, setData] = useState(null);
   const [failed, setFailed] = useState(false);
-  const [copyTarget, setCopyTarget] = useState(null);
-  const load = () => copyTradingApi.traders({ sort: 'roi' }).then((d) => { setData(d); setFailed(false); }).catch(() => setFailed(true));
   useEffect(() => {
+    let alive = true;
+    const load = () => copyTradingApi.copies()
+      .then((d) => { if (alive) { setData(d); setFailed(false); } })
+      .catch(() => { if (alive) setFailed(true); });
     load();
-    // Traders on autopilot keep trading: keep their figures current.
-    const t = setInterval(() => document.visibilityState === 'visible' && load(), 30000);
-    return () => clearInterval(t);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const traders = data?.traders || [];
-  const cur = data?.currency || user?.currency || 'USD';
-  const openTrader = (id) => navigate(`/copytrade/trader/${encodeURIComponent(id)}`);
+    const t = setInterval(() => document.visibilityState === 'visible' && load(), 15000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
+  return { data, failed };
+}
+
+// The trades being copied for the user, so they don't have to open Copy trading to see them.
+// "View all" opens the Copying tab of Copy trading.
+export function CopyTrades({ limit = 5 }) {
+  const navigate = useNavigate();
+  const [hidden] = useHidden();
+  const { data, failed } = useCopies();
+  const cur = data?.currency || 'USD';
+  const copies = (data?.copies || []).filter((c) => c.status !== 'stopped');
+  const trades = copies
+    .flatMap((c) => (c.openPositions || []).map((p) => ({ ...p, copy: c })))
+    .sort((a, b) => new Date(b.openedAt || b.createdAt || 0) - new Date(a.openedAt || a.createdAt || 0));
+  const t = data?.totals;
+  const mask = (v) => (hidden ? '••••' : v);
+  const openAll = () => navigate('/copy-positions');
 
   if (failed && !data) return null;
   return (
-    <section className="dash-panel px-4 pt-4 pb-4 min-w-0">
-      <SectionHead title="Top experts" note={data ? traders.length : null} action="View all" onAction={() => navigate('/copytrade')} />
-      <p className="text-[11px] text-neutral-500 -mt-0.5 mb-3">Copy an expert and their trades are mirrored in your account.</p>
+    <section className="dash-panel px-4 pt-4 pb-2">
+      <SectionHead title="Copy trading" note={data ? (trades.length || null) : null} action={copies.length ? 'View all' : 'Top experts'} onAction={() => navigate(copies.length ? '/copy-positions' : '/copytrade')} />
       {!data ? (
-        <div className="flex gap-3 overflow-hidden">{[0, 1, 2].map((i) => <div key={i} className="w-[228px] h-[196px] shrink-0 rounded-2xl skeleton" />)}</div>
-      ) : !traders.length ? (
-        <p className="text-[12px] text-neutral-500 py-6 text-center">No experts to show yet. Check back soon.</p>
-      ) : (
-        <div className="-mx-4 px-4 scroll-px-4 flex gap-3 overflow-x-auto snap-x snap-mandatory pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" data-no-busy>
-          {traders.map((t) => (
-            <div key={t.traderId} className={`snap-start shrink-0 w-[228px] rounded-2xl border bg-white/[.025] p-3.5 flex flex-col ${t.myCopy ? 'border-emerald-500/30' : 'border-white/[.07]'}`}>
-              <button type="button" onClick={() => openTrader(t.traderId)} className="text-left group" title="View full stats and trades">
-                <div className="flex items-center gap-2.5">
-                  <Avatar src={t.avatar} name={t.username} size={40} badge={t.badge} />
-                  <div className="min-w-0 flex-1">
-                    <span className="block text-[13px] text-zinc-100 group-hover:text-white"><TraderName trader={t} /></span>
-                    <span className="flex items-center gap-1.5 text-[10.5px] text-neutral-500 truncate"><StatusDot trader={t} withLabel={false} />{compact(t.followers)} followers · {t.copiers} {t.copiers === 1 ? 'copier' : 'copiers'}</span>
-                  </div>
-                </div>
-                <div className="flex items-end justify-between gap-2 mt-3">
-                  <div>
-                    <p className="text-[10px] text-neutral-500">Win rate</p>
-                    <p className="text-[22px] font-light tracking-[-0.03em] tabular-nums leading-tight text-zinc-100">{t.performance?.winRate ?? 0}%</p>
-                  </div>
-                  <div className="w-[92px]"><TraderSparkline values={t.performance?.sparkline} height={34} emptyText="" /></div>
-                </div>
-                <div className="grid grid-cols-3 gap-1.5 mt-2.5">
-                  {[['Won', t.performance?.wins ?? 0, 'text-emerald-400'], ['Lost', t.performance?.losses ?? 0, 'text-red-400'], ['Drawdown', `${t.performance?.maxDrawdown ?? 0}%`, 'text-zinc-100']].map(([k, v, tone]) => (
-                    <div key={k} className="rounded-lg bg-white/[.03] border border-white/[.05] px-2 py-1.5 min-w-0">
-                      <p className="text-[9.5px] text-neutral-500">{k}</p>
-                      <p className={`text-[12px] font-semibold tabular-nums truncate ${tone}`}>{v}</p>
-                    </div>
-                  ))}
-                </div>
-              </button>
-              <div className="mt-3 flex items-center justify-between gap-2">
-                <span className="text-[10px] text-neutral-500 leading-tight">Min to copy<br /><span className="text-[12px] font-semibold text-zinc-100 tabular-nums">{money(t.minCopyAmount || 0, cur)}</span></span>
-                {t.myCopy ? (
-                  <button type="button" onClick={() => navigate('/copy-positions')} className="h-8 px-3.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[12px] font-semibold">{t.myCopy.status === 'paused' ? 'Paused' : 'Copying'}</button>
-                ) : (
-                  <button type="button" disabled={!t.acceptingCopiers} onClick={() => setCopyTarget(t)} className="h-8 px-4 rounded-full bg-blue-600 text-white text-[12px] font-semibold hover:bg-blue-500 transition disabled:opacity-40 disabled:cursor-not-allowed">Copy</button>
-                )}
-              </div>
-            </div>
-          ))}
+        <div className="space-y-2 py-2">{[0, 1, 2].map((i) => <div key={i} className="h-11 rounded-xl skeleton" />)}</div>
+      ) : !copies.length ? (
+        <div className="py-5 text-center">
+          <p className="text-[13px] text-zinc-100 font-medium">You're not copying anyone yet</p>
+          <p className="text-[11px] text-neutral-500 mt-1">Pick an expert and their trades are copied into your account automatically.</p>
+          <button type="button" onClick={() => navigate('/copytrade')} className="mt-3 h-9 px-4 rounded-full bg-blue-600 text-white text-[12px] font-semibold hover:bg-blue-500 transition">Browse top experts</button>
         </div>
-      )}
-      {copyTarget && (
-        <CopyModal
-          trader={copyTarget}
-          currency={cur}
-          balance={Number(user?.balance) || 0}
-          onClose={() => setCopyTarget(null)}
-          onCopied={() => { setCopyTarget(null); load(); navigate('/copy-positions'); }}
-        />
+      ) : (
+        <>
+          {t && (
+            <div className="grid grid-cols-3 gap-2 my-2">
+              {[
+                ['Copying', `${copies.length} trader${copies.length === 1 ? '' : 's'}`, ''],
+                ['Value', mask(money(t.equity, cur)), ''],
+                ['Profit / loss', mask(signed(t.pnl, cur)), toneOf(t.pnl)]
+              ].map(([k, v, tone]) => (
+                <div key={k} className="rounded-xl bg-white/[.03] border border-white/[.06] px-2.5 py-2 min-w-0">
+                  <p className="text-[10px] text-neutral-500">{k}</p>
+                  <p className={`text-[12.5px] font-semibold tabular-nums truncate ${tone}`}>{v}</p>
+                </div>
+              ))}
+            </div>
+          )}
+          {trades.length ? (
+            <ul className="divide-y divide-white/[.06]">
+              {trades.slice(0, limit).map((p) => {
+                const buy = p.side === 'buy';
+                return (
+                  <li key={p._id || p.id}>
+                    <button type="button" onClick={openAll} className="dash-row w-full flex items-center gap-3 py-3 text-left group">
+                      <Avatar src={p.copy.traderAvatar} name={p.copy.traderUsername} badge={p.copy.traderBadge} size={34} />
+                      <span className="flex-1 min-w-0">
+                        <span className="flex items-center gap-1.5 text-[13px] font-medium text-zinc-100 truncate group-hover:text-white">
+                          <span className={`shrink-0 text-[9.5px] font-bold px-1.5 py-[1px] rounded ${buy ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'}`}>{buy ? 'BUY' : 'SELL'}</span>
+                          <span className="truncate">{p.symbol}</span>
+                          {p.leverage > 1 && <span className="shrink-0 text-[10px] text-neutral-500">{p.leverage}×</span>}
+                        </span>
+                        <span className="block text-[11px] text-neutral-500 truncate">Copying {p.copy.traderUsername} · {mask(money(p.margin, p.copy.currency || cur))}</span>
+                      </span>
+                      <span className="text-right shrink-0 w-[96px]">
+                        <span className={`block text-[13px] font-medium tabular-nums truncate ${toneOf(p.unrealizedPnl)}`}>{mask(signed(p.unrealizedPnl, p.copy.currency || cur))}</span>
+                        <span className={`block text-[11px] tabular-nums truncate ${toneOf(p.unrealizedPercent)}`}>{pctText(p.unrealizedPercent)}</span>
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <ul className="divide-y divide-white/[.06]">
+              {copies.slice(0, limit).map((c) => (
+                <li key={c._id}>
+                  <button type="button" onClick={openAll} className="dash-row w-full flex items-center gap-3 py-3 text-left group">
+                    <Avatar src={c.traderAvatar} name={c.traderUsername} badge={c.traderBadge} size={34} />
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-[13px] font-medium text-zinc-100 truncate">{c.traderUsername}</span>
+                      <span className="block text-[11px] text-neutral-500 truncate">{c.status === 'paused' ? 'Paused' : 'Waiting for their next trade'}</span>
+                    </span>
+                    <span className="text-right shrink-0 w-[96px]">
+                      <span className="block text-[13px] font-medium text-zinc-100 tabular-nums truncate">{mask(money(c.equity, c.currency || cur))}</span>
+                      <span className={`block text-[11px] tabular-nums truncate ${toneOf(c.totalPnl)}`}>{mask(signed(c.totalPnl, c.currency || cur))}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {trades.length > limit && (
+            <button type="button" onClick={openAll} className="w-full h-10 rounded-2xl text-[12px] text-neutral-300 hover:text-zinc-100 hover:bg-white/5 transition">View all {trades.length} copied trades</button>
+          )}
+        </>
       )}
     </section>
   );
