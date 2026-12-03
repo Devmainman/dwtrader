@@ -16,7 +16,7 @@ const SHEETS = {
     title: "My wallet",
     note: "Everything about your money, one tap away.",
     items: [
-      { to: "/assets", icon: PieChart, label: "My assets", text: "Everything you own, valued together" },
+      { to: "/assets", icon: PieChart, label: "All assets", text: "Everything you own, valued together" },
       { to: "/deposite", icon: ArrowDownToLine, label: "Deposit", text: "Add money to your balance" },
       { to: "/withdraw", icon: ArrowUpFromLine, label: "Withdraw", text: "Send money out" },
       { to: "/transactionhistory", icon: History, label: "Transaction history", text: "Every deposit, withdrawal and payout" },

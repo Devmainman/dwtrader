@@ -1,31 +1,31 @@
 import { Routes, Route, useLocation, Navigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { useUserAuth } from './context/UserAuthContext';
 import axios from 'axios';
 import { API_BASE_URL } from './api/config';
 import { paintMode, getMode } from './lib/theme';
 
 // Mobile Components
-import HomeDashboardMobile from "./components/home/HomeDashboard";
-import SettingsProfileMobile from "./components/profile/SettingsProfile";
+const HomeDashboardMobile = lazy(() => import("./components/home/HomeDashboard"));
+const SettingsProfileMobile = lazy(() => import("./components/profile/SettingsProfile"));
 import TopNavBarMobile from "./components/navigation/TopNavBar";
 import TradeUIMobile from "./components/trade/TradeUI";
 import MarketSection from "./components/trade/MarketSection/MarketSection";
-import SupportMobile from "./components/support/Support";
-import OpenSupportMobile from "./components/support/OpenSupport";
+const SupportMobile = lazy(() => import("./components/support/Support"));
+const OpenSupportMobile = lazy(() => import("./components/support/OpenSupport"));
 import SideBarMobile from "./components/sidebar/SideBar";
 import DesktopSidebar from "./components/desktop/DesktopSidebar";
-import NotificationMobile from "./components/notification/index";
-import DepositeStageMobile from "./components/wallet/DepositChooser";
-import WalletPage from "./components/wallet/WalletPage";
-import CryptoDeposit from "./components/wallet/CryptoDeposit";
-import Convert from "./components/wallet/Convert";
-import WithdrawPage from "./components/withdrawal/withdrawalsystem/WithdrawalSystem";
-import TransactionHistoryMobile from "./components/transactionhistory/TransactionHistoryScreen";
-import AccountUpgradeMobile from "./components/accountupgrade/AccountUpgrade1";
-import AccountReferralMobile from "./components/referrals/AccountReferral1";
-import CopyTradingMobile from "./components/copytrade/CopyTrading";
-import CopyTradingPositions from "./components/copytrade/CopyTradingPositions";
+const NotificationMobile = lazy(() => import("./components/notification/index"));
+const DepositeStageMobile = lazy(() => import("./components/wallet/DepositChooser"));
+const WalletPage = lazy(() => import("./components/wallet/WalletPage"));
+const CryptoDeposit = lazy(() => import("./components/wallet/CryptoDeposit"));
+const Convert = lazy(() => import("./components/wallet/Convert"));
+const WithdrawPage = lazy(() => import("./components/withdrawal/withdrawalsystem/WithdrawalSystem"));
+const TransactionHistoryMobile = lazy(() => import("./components/transactionhistory/TransactionHistoryScreen"));
+const AccountUpgradeMobile = lazy(() => import("./components/accountupgrade/AccountUpgrade1"));
+const AccountReferralMobile = lazy(() => import("./components/referrals/AccountReferral1"));
+const CopyTradingMobile = lazy(() => import("./components/copytrade/CopyTrading"));
+const CopyTradingPositions = lazy(() => import("./components/copytrade/CopyTradingPositions"));
 import MiningMobile from "./components/mining/Mining";
 
 // Desktop Components
@@ -43,28 +43,29 @@ import AccountReferralDesktop from "./desktopcomponents/referrals/Referrals";
 import OpenSupportDesktop from "./desktopcomponents/support/OpenSupportDesktop";
 import CopyTradingDesktop from "./components/copytrade/CopyTrading";
 import CopyTradingPositionsDesktop from "./components/copytrade/CopyTradingPositions";
-import TraderProfile from "./components/copytrade/TraderProfile";
+const TraderProfile = lazy(() => import("./components/copytrade/TraderProfile"));
 import MiningDesktop from "./components/mining/Mining";
-import SignalPackage1 from "./components/signals/SignalPackage1";
+const SignalPackage1 = lazy(() => import("./components/signals/SignalPackage1"));
 
 // Trading & mining
-import LiveTrading from "./components/trading/LiveTrading";
-import TradingHub from "./components/trading/TradingHub";
-import MiningPage from "./components/mining/MiningPage";
+const LiveTrading = lazy(() => import("./components/trading/LiveTrading"));
+const TradingHub = lazy(() => import("./components/trading/TradingHub"));
+const MiningPage = lazy(() => import("./components/mining/MiningPage"));
 
 // Wealth products
-import Investing from "./components/products/Investing";
-import Assets from "./components/products/Assets";
-import Nfts from "./components/products/Nfts";
+const Investing = lazy(() => import("./components/products/Investing"));
+const Assets = lazy(() => import("./components/products/Assets"));
+const Nfts = lazy(() => import("./components/products/Nfts"));
 import { BrandLogo } from "./lib/useBrand";
-import Staking from "./components/products/Staking";
-import RealEstate from "./components/products/RealEstate";
-import RealEstateProject from "./components/products/RealEstateProject";
-import ColdStorage from "./components/products/ColdStorage";
-import Cards, { CardActivation } from "./components/products/Cards";
-import Rewards from "./components/products/Rewards";
-import SmartTrader from "./components/products/SmartTrader";
-import WalletConnect from "./components/products/WalletConnect";
+const Staking = lazy(() => import("./components/products/Staking"));
+const RealEstate = lazy(() => import("./components/products/RealEstate"));
+const RealEstateProject = lazy(() => import("./components/products/RealEstateProject"));
+const ColdStorage = lazy(() => import("./components/products/ColdStorage"));
+const Cards = lazy(() => import("./components/products/Cards"));
+const CardActivation = lazy(() => import("./components/products/Cards").then((m) => ({ default: m.CardActivation })));
+const Rewards = lazy(() => import("./components/products/Rewards"));
+const SmartTrader = lazy(() => import("./components/products/SmartTrader"));
+const WalletConnect = lazy(() => import("./components/products/WalletConnect"));
 
 // Layouts
 import DesktopLayout from "./desktopcomponents/DesktopLayout";
@@ -79,17 +80,19 @@ import BlockedNoticeModal from './components/BlockedNoticeModal';
 import { LimitBanner, LiveNotificationBanner } from './components/notice/AppNotices';
 
 import PackageUpgradeModal from './components/PackageUpgradeModal';
-import PaymentSystem from './components/subscribe/PaymentSystem';
-import PaymentSystemSignal from "./components/subscribe/PaymentSystemSignal";
+const PaymentSystem = lazy(() => import("./components/subscribe/PaymentSystem"));
+const PaymentSystemSignal = lazy(() => import("./components/subscribe/PaymentSystemSignal"));
 
 // Auth Pages
-import LoginPage from "./desktopcomponents/authpages/loginpage/LoginScreen";
-import ForgotPasswordPage from "./desktopcomponents/authpages/loginpage/ForgotPassword";
-import Landing from "./landing/Landing";
-import { BlogIndex, BlogPostPage } from "./landing/Blog";
-import { HelpIndex, HelpCategoryPage } from "./landing/Help";
-import SignupPage from "./desktopcomponents/authpages/signup/SignUpForm";
-import WelcomePage from "./desktopcomponents/authpages/welcome/InputDesign";
+const LoginPage = lazy(() => import("./desktopcomponents/authpages/loginpage/LoginScreen"));
+const ForgotPasswordPage = lazy(() => import("./desktopcomponents/authpages/loginpage/ForgotPassword"));
+const Landing = lazy(() => import("./landing/Landing"));
+const BlogIndex = lazy(() => import("./landing/Blog").then((m) => ({ default: m.BlogIndex })));
+const BlogPostPage = lazy(() => import("./landing/Blog").then((m) => ({ default: m.BlogPostPage })));
+const HelpIndex = lazy(() => import("./landing/Help").then((m) => ({ default: m.HelpIndex })));
+const HelpCategoryPage = lazy(() => import("./landing/Help").then((m) => ({ default: m.HelpCategoryPage })));
+const SignupPage = lazy(() => import("./desktopcomponents/authpages/signup/SignUpForm"));
+const WelcomePage = lazy(() => import("./desktopcomponents/authpages/welcome/InputDesign"));
 
 /** Branded full-screen state for app start-up and sign-out (same look as the sign-in pages). */
 function FullScreenStatus({ text }) {
@@ -100,6 +103,15 @@ function FullScreenStatus({ text }) {
         <BrandLogo className="w-8 h-8" />
       </span>
       {text && <p className="text-[14px] font-medium text-neutral-300">{text}</p>}
+    </div>
+  );
+}
+
+/** Shown in the page area while a page's code downloads (first visit only; then it is cached). */
+function PageLoading() {
+  return (
+    <div className="flex-1 min-h-[60vh] flex items-center justify-center" role="status" aria-label="Loading">
+      <span className="w-8 h-8 rounded-full border-2 border-white/10 border-t-blue-500 animate-spin" />
     </div>
   );
 }
@@ -297,7 +309,7 @@ useEffect(() => {
           <TopNavBarMobile />
           <LimitBanner info={user?.thresholdInfo} />
           <section key={location.pathname} className="flex flex-col overflow-y-auto min-h-screen bg-neutral-900 page-enter app-main">
-            <Routes>{appRoutes()}</Routes>
+            <Suspense fallback={<PageLoading />}><Routes>{appRoutes()}</Routes></Suspense>
           </section>
           </div>
         </>
@@ -383,7 +395,7 @@ function App() {
     <UserAuthProvider>
       <BalanceProvider>
         <NotificationProvider>
-          <AppContent />
+          <Suspense fallback={<FullScreenStatus />}><AppContent /></Suspense>
         </NotificationProvider>
       </BalanceProvider>
     </UserAuthProvider>

@@ -59,16 +59,29 @@ export function CoinIcon({ symbol, icon, size = 40, fiat = false }) {
 /* ------------------------------ data ------------------------------ */
 
 let cached = null; // last wallets payload, so pages paint instantly when revisited
+let cachedAt = 0;
+let inflightWallets = null; // one request shared by every section on the page
+
+/** One wallets request at a time for the whole app; a fresh answer (under 3 s old) is reused. */
+function fetchWallets(force = false) {
+  if (!force && cached && Date.now() - cachedAt < 3000) return Promise.resolve(cached);
+  if (!inflightWallets || force) { // a forced reload (after a deposit, convert…) never reuses an older request
+    const p = cryptoApi.wallets()
+      .then((d) => { cached = d; cachedAt = Date.now(); return d; })
+      .finally(() => { if (inflightWallets === p) inflightWallets = null; });
+    inflightWallets = p;
+  }
+  return inflightWallets;
+}
 
 /** Fiat + coin wallets at live prices. Refreshes every 20 s while visible. */
 export function useWallets({ refreshMs = 20000 } = {}) {
   const [data, setData] = useState(cached);
   const [error, setError] = useState('');
   const alive = useRef(true);
-  const load = useCallback(async () => {
+  const load = useCallback(async (force = false) => {
     try {
-      const d = await cryptoApi.wallets();
-      cached = d;
+      const d = await fetchWallets(force === true);
       if (alive.current) { setData(d); setError(''); }
     } catch (err) {
       if (alive.current) setError(err?.response?.data?.message || err.message || 'Could not load your wallets');
@@ -82,7 +95,7 @@ export function useWallets({ refreshMs = 20000 } = {}) {
     window.addEventListener('focus', onFocus);
     return () => { alive.current = false; clearInterval(t); window.removeEventListener('focus', onFocus); };
   }, [load, refreshMs]);
-  return { data, error, reload: load, loading: !data && !error };
+  return { data, error, reload: () => load(true), loading: !data && !error };
 }
 
 /** Hide / show balances, remembered on this device. */

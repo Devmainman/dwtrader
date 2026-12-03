@@ -427,7 +427,7 @@ export function Assets({ limit = 5 }) {
   const tap = (r) => (r.fiat || r.x.kind === 'crypto' ? setOpen({ a: r.a, fiat: r.fiat }) : navigate(r.x.to));
   return (
     <section className="dash-panel px-4 pt-4 pb-2">
-      <SectionHead title="My assets" note={items ? items.length + 1 : null} action="All assets" onAction={() => navigate('/wallet')} />
+      <SectionHead title="All assets" note={items ? items.length + 1 : null} action="View all" onAction={() => navigate('/wallet')} />
       {!rows.length ? <div className="space-y-2 py-2">{[0, 1, 2, 3].map((i) => <div key={i} className="h-11 rounded-xl skeleton" />)}</div> : (
         <ul className="divide-y divide-white/[.06]">
           {rows.map((r) => {
@@ -441,7 +441,7 @@ export function Assets({ limit = 5 }) {
                   <span className="flex-1 min-w-0">
                     <span className="block text-[13px] font-medium text-zinc-100 truncate group-hover:text-white">{a.name}</span>
                     <span className="block text-[11px] text-neutral-500 truncate tabular-nums">
-                      {fiat ? 'Cash · trading & investing' : <>Crypto · {price(a.price, cur)} <span className={toneOf(a.change24h)}>{pctText(a.change24h)}</span></>}
+                      {fiat ? 'Cash · trading & investing' : held ? <>Crypto · {price(a.price, cur)} <span className={toneOf(a.change24h)}>{pctText(a.change24h)}</span></> : `Crypto · ${a.symbol}`}
                     </span>
                   </span>
                   {!fiat && <Sparkline points={lines[a.symbol]} width={48} height={20} className="hidden min-[360px]:block shrink-0 opacity-80" />}
@@ -453,7 +453,12 @@ export function Assets({ limit = 5 }) {
                           {hidden ? '••••' : fiat ? `${total ? ((a.value / total) * 100).toFixed(1) : '0.0'}%` : a.balance > 0 ? `${qty(a.balance)} ${a.symbol}` : 'Open position'}
                         </span>
                       </>
-                    ) : <span className="inline-flex items-center justify-end gap-0.5 text-[11px] font-semibold text-blue-400">Buy<ChevronRight className="w-3.5 h-3.5" /></span>}
+                    ) : (
+                      <>
+                        <span className="block text-[13px] font-medium text-zinc-100 tabular-nums truncate">{price(a.price, cur)}</span>
+                        <span className={`block text-[11px] tabular-nums truncate ${toneOf(a.change24h)}`}>{pctText(a.change24h)}</span>
+                      </>
+                    )}
                   </span>
                 </button>
               </li>
@@ -475,7 +480,7 @@ function OtherAssetRow({ x, cur, hidden, onOpen }) {
         <span className="flex-1 min-w-0">
           <span className="block text-[13px] font-medium text-zinc-100 truncate group-hover:text-white">{x.name}</span>
           <span className="block text-[11px] text-neutral-500 truncate tabular-nums">
-            {kindLabel(x.kind)} · {priceText(x, money)} {x.change != null && <span className={toneOf(x.change)}>{pctText(x.change)}</span>}
+            {kindLabel(x.kind)} · {x.symbol}{x.held && <> · {priceText(x, money)} {x.change != null && <span className={toneOf(x.change)}>{pctText(x.change)}</span>}</>}
           </span>
         </span>
         <span className="text-right shrink-0 w-[96px]">
@@ -484,7 +489,12 @@ function OtherAssetRow({ x, cur, hidden, onOpen }) {
               <span className="block text-[13px] font-medium text-zinc-100 tabular-nums truncate">{hidden ? '••••' : money(x.value, cur)}</span>
               <span className="block text-[11px] text-neutral-500 tabular-nums truncate">{hidden ? '••••' : x.amount}</span>
             </>
-          ) : <span className="inline-flex items-center justify-end gap-0.5 text-[11px] font-semibold text-blue-400">{x.kind === 'stock' ? 'Buy' : 'Trade'}<ChevronRight className="w-3.5 h-3.5" /></span>}
+          ) : (
+            <>
+              <span className="block text-[13px] font-medium text-zinc-100 tabular-nums truncate">{priceText(x, money)}</span>
+              <span className={`block text-[11px] tabular-nums truncate ${x.change == null ? 'text-neutral-500' : toneOf(x.change)}`}>{x.change == null ? '—' : pctText(x.change)}</span>
+            </>
+          )}
         </span>
       </button>
     </li>

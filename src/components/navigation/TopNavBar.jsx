@@ -13,9 +13,9 @@ import { BrandLogo } from "../../lib/useBrand";
 
 const TITLES = {
   "/dashboard": "Home", "/trademain": "Trade", "/trade": "Investment plans", "/copytrade": "Copy trading", "/copy-positions": "Copy trading",
-  "/mining": "Mining", "/ai-trader": "AI Smart Trader", "/assets": "My assets", "/invest": "Investing", "/real-estate": "Real estate",
+  "/mining": "Mining", "/ai-trader": "AI Smart Trader", "/assets": "All assets", "/invest": "Investing", "/real-estate": "Real estate",
   "/staking": "Staking", "/deposite": "Deposit", "/deposit/crypto": "Deposit crypto", "/withdraw": "Withdraw", "/convert": "Convert",
-  "/wallet": "My assets", "/transactionhistory": "History", "/cold-storage": "Cold storage", "/cards": "Cards", "/rewards": "Rewards",
+  "/wallet": "All assets", "/transactionhistory": "History", "/cold-storage": "Cold storage", "/cards": "Cards", "/rewards": "Rewards",
   "/wallets": "Connect wallet", "/settings": "Settings", "/accountupgrade": "Upgrade", "/signal-packages": "Signal packages",
   "/notification": "Notifications", "/support": "Support", "/opensupport": "Support", "/referrals": "Refer & earn", "/payment": "Payment",
   "/signal-payment": "Payment", "/markets/forex": "Forex", "/markets/commodities": "Commodities", "/markets/indices": "Indices",

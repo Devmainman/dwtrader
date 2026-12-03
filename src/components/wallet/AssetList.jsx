@@ -35,18 +35,21 @@ export function AnyAssetRow({ x, currency, hidden, onOpen }) {
         <span className="flex-1 min-w-0">
           <span className="block text-sm font-medium text-zinc-100 truncate">{x.name}</span>
           <span className="block text-[11px] text-neutral-500 truncate">
-            <span className="text-neutral-400">{kindLabel(x.kind)}</span> · {x.symbol} · {priceText(x, money)}{' '}
-            {x.change != null && <span className={x.change >= 0 ? 'text-emerald-400' : 'text-red-400'}>{pct(x.change)}</span>}
+            <span className="text-neutral-400">{kindLabel(x.kind)}</span> · {x.symbol}
+            {x.held && <> · {priceText(x, money)}{' '}{x.change != null && <span className={x.change >= 0 ? 'text-emerald-400' : 'text-red-400'}>{pct(x.change)}</span>}</>}
           </span>
         </span>
-        <span className="text-right shrink-0 max-w-[40%]">
+        <span className="text-right shrink-0 max-w-[45%]">
           {x.held ? (
             <>
               <span className="block text-sm font-semibold text-zinc-100 tabular-nums truncate">{mask(money(x.value, currency), hidden)}</span>
               <span className="block text-[11px] text-neutral-500 tabular-nums truncate">{mask(x.amount, hidden)}</span>
             </>
           ) : (
-            <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-blue-400">{x.kind === 'crypto' || x.kind === 'stock' ? 'Buy' : 'Trade'}<ChevronRight className="w-3.5 h-3.5" /></span>
+            <>
+              <span className="block text-sm font-semibold text-zinc-100 tabular-nums truncate">{priceText(x, money)}</span>
+              <span className={`block text-[11px] tabular-nums ${x.change == null ? 'text-neutral-500' : x.change >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>{x.change == null ? '—' : pct(x.change)}</span>
+            </>
           )}
         </span>
       </button>
@@ -101,7 +104,7 @@ export default function AssetList({ data, hidden, limit = 6 }) {
   return (
     <section>
       <div className="flex items-center justify-between mb-1 px-1">
-        <p className="text-sm font-semibold text-zinc-100">My assets</p>
+        <p className="text-sm font-semibold text-zinc-100">All assets</p>
         <button type="button" onClick={() => navigate('/wallet')} className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-0.5">View all assets<ChevronRight className="w-3.5 h-3.5" /></button>
       </div>
       {!data ? (

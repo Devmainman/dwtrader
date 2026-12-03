@@ -51,7 +51,7 @@ export default function WalletPage() {
     <div className="w-full max-w-[720px] mx-auto px-4 sm:px-5 py-4 pb-35 lg:pb-10 text-zinc-100">
       <div className="flex items-center gap-3 mb-4">
         <button type="button" onClick={() => navigate(-1)} className="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-neutral-300 hover:text-zinc-100" aria-label="Back"><ArrowLeft className="w-4 h-4" /></button>
-        <div className="flex-1"><p className="text-base font-semibold">My assets</p><p className="text-[11px] text-neutral-500">Crypto, stocks, forex and every market, at live prices</p></div>
+        <div className="flex-1"><p className="text-base font-semibold">All assets</p><p className="text-[11px] text-neutral-500">Crypto, stocks, forex and every market, at live prices</p></div>
         <button type="button" onClick={toggleHidden} className="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-neutral-300" aria-label={hidden ? 'Show balances' : 'Hide balances'}>{hidden ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</button>
       </div>
 
