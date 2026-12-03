@@ -2,8 +2,9 @@
 // Tapping a row opens the asset sheet with its price, balance and actions.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, ShoppingCart, ChevronRight } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, ShoppingCart, ChevronRight, CandlestickChart } from 'lucide-react';
 import { CoinIcon, Sheet, money, qty, price, pct, mask } from './shared';
+import { kindLabel, priceText } from './allAssets';
 
 export function AssetRow({ a, currency, hidden, onOpen, fiat = false }) {
   return (
@@ -25,6 +26,34 @@ export function AssetRow({ a, currency, hidden, onOpen, fiat = false }) {
   );
 }
 
+/** A row for any asset from useAllAssets: coin, stock or market. */
+export function AnyAssetRow({ x, currency, hidden, onOpen }) {
+  return (
+    <li>
+      <button type="button" onClick={onOpen} className="ui-row w-full flex items-center gap-3 px-2 py-2.5 rounded-2xl text-left">
+        <CoinIcon symbol={x.symbol.replace(/[^A-Z0-9]/gi, '') || x.symbol} icon={x.icon} size={40} />
+        <span className="flex-1 min-w-0">
+          <span className="block text-sm font-medium text-zinc-100 truncate">{x.name}</span>
+          <span className="block text-[11px] text-neutral-500 truncate">
+            <span className="text-neutral-400">{kindLabel(x.kind)}</span> · {x.symbol} · {priceText(x, money)}{' '}
+            {x.change != null && <span className={x.change >= 0 ? 'text-emerald-400' : 'text-red-400'}>{pct(x.change)}</span>}
+          </span>
+        </span>
+        <span className="text-right shrink-0 max-w-[40%]">
+          {x.held ? (
+            <>
+              <span className="block text-sm font-semibold text-zinc-100 tabular-nums truncate">{mask(money(x.value, currency), hidden)}</span>
+              <span className="block text-[11px] text-neutral-500 tabular-nums truncate">{mask(x.amount, hidden)}</span>
+            </>
+          ) : (
+            <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-blue-400">{x.kind === 'crypto' || x.kind === 'stock' ? 'Buy' : 'Trade'}<ChevronRight className="w-3.5 h-3.5" /></span>
+          )}
+        </span>
+      </button>
+    </li>
+  );
+}
+
 export function AssetSheet({ a, currency, fiat, convertEnabled, onClose }) {
   const navigate = useNavigate();
   const go = (to) => { onClose(); navigate(to); };
@@ -37,7 +66,8 @@ export function AssetSheet({ a, currency, fiat, convertEnabled, onClose }) {
     : [
       ...(a.enabled ? [{ label: 'Deposit', icon: ArrowDownToLine, to: `/deposit/crypto?coin=${a.symbol}`, primary: true }] : []),
       ...(convertEnabled && a.balance > 0 ? [{ label: `Convert to ${currency}`, icon: ArrowLeftRight, to: `/convert?direction=crypto_to_fiat&coin=${a.symbol}` }] : []),
-      ...(convertEnabled && a.enabled ? [{ label: `Buy ${a.symbol}`, icon: ShoppingCart, to: `/convert?direction=fiat_to_crypto&coin=${a.symbol}` }] : [])
+      ...(convertEnabled && a.enabled ? [{ label: `Buy ${a.symbol}`, icon: ShoppingCart, to: `/convert?direction=fiat_to_crypto&coin=${a.symbol}` }] : []),
+      { label: `Trade ${a.symbol} on Live Trade`, icon: CandlestickChart, to: `/trademain?symbol=${encodeURIComponent(`${a.symbol}/USDT`)}${a.icon ? `&icon=${encodeURIComponent(a.icon)}` : ''}` }
     ];
   return (
     <Sheet title={a.name} note={fiat ? 'Your account currency' : `${a.symbol}${a.network ? ` · ${a.network}` : ''}`} onClose={onClose}>

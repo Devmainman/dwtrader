@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { LineChart, Search, TrendingUp, TrendingDown } from 'lucide-react';
 import { stocksApi } from '../../api/products';
 import {
@@ -79,6 +80,16 @@ export function StocksPanel({ onChange }) {
   const portfolio = useLoader(() => stocksApi.portfolio(), []);
   const orders = useLoader(() => (tab === 'orders' ? stocksApi.orders({ limit: 50 }) : Promise.resolve(null)), [tab]);
   const [trade, setTrade] = useState(null); // { stock, side }
+  // /invest?stock=AAPL (from All assets): open that stock's buy window once the market loads.
+  const [params, setParams] = useSearchParams();
+  const wanted = String(params.get('stock') || '').toUpperCase();
+  useEffect(() => {
+    if (!wanted || !market.data) return;
+    const s = (market.data.stocks || []).find((x) => x.symbol.toUpperCase() === wanted);
+    if (s) setTrade({ stock: s, side: 'buy' });
+    const next = new URLSearchParams(params); next.delete('stock'); setParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wanted, market.data]);
   // Prices follow the real market: refresh every 30 seconds while the page is open (not while a trade is being entered).
   useEffect(() => {
     const t = setInterval(() => { if (document.visibilityState === 'visible' && !trade) { market.reload(); portfolio.reload(); } }, 30000);

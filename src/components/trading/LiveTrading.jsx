@@ -336,7 +336,8 @@ function useInstrumentGroups() {
 export default function LiveTrading() {
   const { user, refreshUser } = useUserAuth();
   const { category } = useParams(); // /markets/:category opens that market type
-  const [query] = useSearchParams();   // ?symbol=ZEC/USDT opens that coin (e.g. from the dashboard's Markets)
+  const [query] = useSearchParams();   // ?symbol=ZEC/USDT or ?symbol=EUR/USD opens that market (from Markets or All assets)
+  const wanted = String(query.get('symbol') || '').toUpperCase().trim();
   const linked = useMemo(() => {
     const s = String(query.get('symbol') || '').toUpperCase();
     const mm = s.match(/^([A-Z0-9]{2,12})\/(USDT)$/);
@@ -360,8 +361,8 @@ export default function LiveTrading() {
   const [group, setGroup] = useState('Popular');
   const routeLabel = category && CATEGORY_LABEL[category];
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState(() => linked?.symbol || 'BTC/USDT');
-  useEffect(() => { if (linked) setSelected(linked.symbol); }, [linked]);
+  const [selected, setSelected] = useState(() => linked?.symbol || wanted || 'BTC/USDT');
+  useEffect(() => { if (linked) setSelected(linked.symbol); else if (wanted) setSelected(wanted); }, [linked, wanted]);
   const [favorites, setFavorites] = useState(() => { try { return JSON.parse(localStorage.getItem('cryptoFavorites') || '[]'); } catch { return []; } });
   const [panel, setPanel] = useState('positions');
   const [positions, setPositions] = useState(null);
@@ -408,6 +409,12 @@ export default function LiveTrading() {
     setSearch('');
     setSelected((cur) => (catalog[routeLabel].some((p) => p.symbol === cur) ? cur : catalog[routeLabel][0].symbol));
   }, [routeLabel, catalog]);
+  // A linked market outside the current list: show the list it belongs to.
+  useEffect(() => {
+    if (!wanted || routeLabel) return;
+    const g = Object.entries(catalog).find(([, list]) => list.some((p) => p.symbol === wanted));
+    if (g) setGroup(g[0]);
+  }, [wanted, catalog, routeLabel]);
   const pair = allPairs.get(selected) || visible[0];
   const summary = positions?.summary;
   const currency = meta.currency || user?.currency || 'USD';

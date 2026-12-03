@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useWallets, useHidden, money, currencySymbol, qty, price, CoinIcon, CurrencySheet } from '../wallet/shared';
 import { AssetSheet } from '../wallet/AssetList';
+import { useAllAssets, kindLabel, priceText } from '../wallet/allAssets';
 import QuickActionsSheet from './QuickActionsSheet';
 import { cryptoApi } from '../../api/products';
 import { useUserAuth } from '../../context/UserAuthContext';
@@ -410,45 +411,83 @@ export function ActionBar() {
 
 /* ================================ assets ================================ */
 
+// Cash, then what the user holds (coins, stocks, open market trades), then everything else A–Z:
+// every coin, stock and market on the platform. Coins open their wallet sheet; stocks and markets
+// open their own trading page.
 export function Assets({ limit = 5 }) {
   const navigate = useNavigate();
-  const { data } = useWallets();
+  const { items, wallets: data } = useAllAssets();
   const [hidden] = useHidden();
   const [open, setOpen] = useState(null);
   const cur = data?.currency || 'USD';
   const total = data?.totals.total || 0;
-  const coins = (data?.assets || []).slice(0, limit);
-  const lines = useSparklines(coins.map((a) => a.symbol));
-  const rows = data ? [{ a: data.fiat, fiat: true }, ...coins.map((a) => ({ a, fiat: false }))] : [];
+  const shown = (items || []).slice(0, limit);
+  const lines = useSparklines(shown.filter((x) => x.kind === 'crypto').map((x) => x.symbol));
+  const rows = data && items ? [{ a: data.fiat, fiat: true }, ...shown.map((x) => ({ a: x.wallet || x, fiat: false, x }))] : [];
+  const tap = (r) => (r.fiat || r.x.kind === 'crypto' ? setOpen({ a: r.a, fiat: r.fiat }) : navigate(r.x.to));
   return (
     <section className="dash-panel px-4 pt-4 pb-2">
-      <SectionHead title="My assets" note={data ? (data.assets.length + 1) : null} action="All assets" onAction={() => navigate('/wallet')} />
-      {!data ? <div className="space-y-2 py-2">{[0, 1, 2, 3].map((i) => <div key={i} className="h-11 rounded-xl skeleton" />)}</div> : (
+      <SectionHead title="My assets" note={items ? items.length + 1 : null} action="All assets" onAction={() => navigate('/wallet')} />
+      {!rows.length ? <div className="space-y-2 py-2">{[0, 1, 2, 3].map((i) => <div key={i} className="h-11 rounded-xl skeleton" />)}</div> : (
         <ul className="divide-y divide-white/[.06]">
-          {rows.map(({ a, fiat }) => (
-            <li key={a.symbol}>
-              <button type="button" onClick={() => setOpen({ a, fiat })} className="dash-row w-full flex items-center gap-3 py-3 text-left group">
-                <CoinIcon symbol={a.symbol} icon={a.icon} fiat={fiat} size={34} />
-                <span className="flex-1 min-w-0">
-                  <span className="block text-[13px] font-medium text-zinc-100 truncate group-hover:text-white">{fiat ? a.name : a.name}</span>
-                  <span className="block text-[11px] text-neutral-500 truncate tabular-nums">
-                    {fiat ? 'Cash · trading & investing' : <>{price(a.price, cur)} <span className={toneOf(a.change24h)}>{pctText(a.change24h)}</span></>}
+          {rows.map((r) => {
+            if (r.x && r.x.kind !== 'crypto') return <OtherAssetRow key={r.x.key} x={r.x} cur={cur} hidden={hidden} onOpen={() => tap(r)} />;
+            const { a, fiat } = r;
+            const held = fiat || r.x.held;
+            return (
+              <li key={fiat ? 'fiat' : r.x.key}>
+                <button type="button" onClick={() => tap(r)} className="dash-row w-full flex items-center gap-3 py-3 text-left group">
+                  <CoinIcon symbol={a.symbol} icon={a.icon} fiat={fiat} size={34} />
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[13px] font-medium text-zinc-100 truncate group-hover:text-white">{a.name}</span>
+                    <span className="block text-[11px] text-neutral-500 truncate tabular-nums">
+                      {fiat ? 'Cash · trading & investing' : <>Crypto · {price(a.price, cur)} <span className={toneOf(a.change24h)}>{pctText(a.change24h)}</span></>}
+                    </span>
                   </span>
-                </span>
-                {!fiat && <Sparkline points={lines[a.symbol]} width={48} height={20} className="hidden min-[360px]:block shrink-0 opacity-80" />}
-                <span className="text-right shrink-0 w-[96px]">
-                  <Flash value={hidden ? null : a.value} className="block text-[13px] font-medium text-zinc-100 tabular-nums truncate">{hidden ? '••••' : money(a.value, cur)}</Flash>
-                  <span className="block text-[11px] text-neutral-500 tabular-nums truncate">
-                    {hidden ? '••••' : fiat ? `${total ? ((a.value / total) * 100).toFixed(1) : '0.0'}%` : `${qty(a.balance)} ${a.symbol}`}
+                  {!fiat && <Sparkline points={lines[a.symbol]} width={48} height={20} className="hidden min-[360px]:block shrink-0 opacity-80" />}
+                  <span className="text-right shrink-0 w-[96px]">
+                    {held ? (
+                      <>
+                        <Flash value={hidden ? null : (fiat ? a.value : r.x.value)} className="block text-[13px] font-medium text-zinc-100 tabular-nums truncate">{hidden ? '••••' : money(fiat ? a.value : r.x.value, cur)}</Flash>
+                        <span className="block text-[11px] text-neutral-500 tabular-nums truncate">
+                          {hidden ? '••••' : fiat ? `${total ? ((a.value / total) * 100).toFixed(1) : '0.0'}%` : a.balance > 0 ? `${qty(a.balance)} ${a.symbol}` : 'Open position'}
+                        </span>
+                      </>
+                    ) : <span className="inline-flex items-center justify-end gap-0.5 text-[11px] font-semibold text-blue-400">Buy<ChevronRight className="w-3.5 h-3.5" /></span>}
                   </span>
-                </span>
-              </button>
-            </li>
-          ))}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
       {open && <AssetSheet a={open.a} fiat={open.fiat} currency={cur} convertEnabled={data?.convertEnabled !== false} onClose={() => setOpen(null)} />}
     </section>
+  );
+}
+
+/** Dashboard row for a stock or market (forex, commodities, …): price, and value when held. */
+function OtherAssetRow({ x, cur, hidden, onOpen }) {
+  return (
+    <li>
+      <button type="button" onClick={onOpen} className="dash-row w-full flex items-center gap-3 py-3 text-left group">
+        <CoinIcon symbol={x.symbol.replace(/[^A-Z0-9]/gi, '') || x.symbol} icon={x.icon} size={34} />
+        <span className="flex-1 min-w-0">
+          <span className="block text-[13px] font-medium text-zinc-100 truncate group-hover:text-white">{x.name}</span>
+          <span className="block text-[11px] text-neutral-500 truncate tabular-nums">
+            {kindLabel(x.kind)} · {priceText(x, money)} {x.change != null && <span className={toneOf(x.change)}>{pctText(x.change)}</span>}
+          </span>
+        </span>
+        <span className="text-right shrink-0 w-[96px]">
+          {x.held ? (
+            <>
+              <span className="block text-[13px] font-medium text-zinc-100 tabular-nums truncate">{hidden ? '••••' : money(x.value, cur)}</span>
+              <span className="block text-[11px] text-neutral-500 tabular-nums truncate">{hidden ? '••••' : x.amount}</span>
+            </>
+          ) : <span className="inline-flex items-center justify-end gap-0.5 text-[11px] font-semibold text-blue-400">{x.kind === 'stock' ? 'Buy' : 'Trade'}<ChevronRight className="w-3.5 h-3.5" /></span>}
+        </span>
+      </button>
+    </li>
   );
 }
 
