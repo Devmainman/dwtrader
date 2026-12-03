@@ -1,6 +1,5 @@
 // Desktop-only navigation (1024px and wider). Phones never render it: the whole
 // component is `hidden lg:flex`, and the phone keeps its bottom nav and drawer.
-import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Gem, TrendingUp, Bot, Users, Cpu, PieChart, Building2, Layers,
@@ -11,7 +10,6 @@ import {
 import UserAvatar from "../UserAvatar";
 import { BrandLogo } from "../../lib/useBrand";
 import { useUserAuth } from "../../context/UserAuthContext";
-import { API_BASE_URL } from "../../api/config";
 
 export const NAV_GROUPS = [
   { title: null, items: [
@@ -62,12 +60,6 @@ export const NAV_GROUPS = [
 export default function DesktopSidebar() {
   const { pathname } = useLocation();
   const { user, logout } = useUserAuth();
-  const [brand, setBrand] = useState("");
-
-  useEffect(() => {
-    fetch(`${API_BASE_URL}/public/settings`).then((r) => r.json()).then((d) => setBrand(d?.settings?.websiteName || "")).catch(() => {});
-  }, []);
-
   const isOn = (it) => pathname === it.to || pathname.startsWith(`${it.to}/`) || (it.also || []).some((p) => pathname.startsWith(p));
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.email || "";
 
@@ -75,7 +67,6 @@ export default function DesktopSidebar() {
     <aside className="hidden lg:flex fixed inset-y-0 left-0 z-[900] w-[248px] flex-col bg-[var(--page)] border-r border-white/5 text-zinc-100">
       <Link to="/dashboard" className="flex items-center gap-2.5 px-5 h-[68px] shrink-0">
         <BrandLogo className="w-8 h-8" />
-        <span className="text-[15px] font-semibold tracking-tight truncate">{brand || "Dashboard"}</span>
       </Link>
 
       <nav className="flex-1 overflow-y-auto px-3 pb-4 [scrollbar-width:thin]">

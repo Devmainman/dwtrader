@@ -7,7 +7,6 @@ import { useUserAuth } from "../../context/UserAuthContext";
 import LanguageDropdown from "./LanguageDropdown";
 import NotificationDropdown from "../notification/NotificationDropdown";
 import ModeToggle from "./ModeToggle";
-import useBrand from "../../lib/useBrand";
 import UserAvatar from "../UserAvatar";
 import { BrandLogo } from "../../lib/useBrand";
 
@@ -38,7 +37,6 @@ const TopNavBar = () => {
   const { isOpen, toggleSidebar } = useSidebar();
   const { user } = useUserAuth();
   const { pathname } = useLocation();
-  const brand = useBrand();
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 4);
@@ -54,7 +52,6 @@ const TopNavBar = () => {
       <MenuButton open={isOpen} onClick={toggleSidebar} />
       <Link to="/dashboard" className="flex items-center gap-2 min-w-0 lg:hidden ml-1">
         <BrandLogo className="w-7 h-7 shrink-0" />
-        {brand && <span className="text-[14px] font-semibold tracking-[-0.02em] text-zinc-100 truncate max-w-[120px]">{brand}</span>}
       </Link>
       <p key={title} className="hidden lg:block text-[15px] font-semibold tracking-[-0.02em] text-zinc-100 topbar-title">{title}</p>
 

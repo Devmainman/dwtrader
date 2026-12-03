@@ -9,7 +9,6 @@ import { useBalance } from "../../context/BalanceContext";
 import { NAV_GROUPS } from "../desktop/DesktopSidebar";
 import { ModeSwitch } from "../navigation/ModeToggle";
 import { formatMoney } from "../products/ui";
-import useBrand from "../../lib/useBrand";
 import UserAvatar from "../UserAvatar";
 import { BrandLogo } from "../../lib/useBrand";
 
@@ -18,7 +17,6 @@ function SideBar() {
   const { user, logout } = useUserAuth();
   const balance = useBalance();
   const { pathname } = useLocation();
-  const brand = useBrand();
   const [mounted, setMounted] = useState(isOpen);
   const [leaving, setLeaving] = useState(false);
   const touch = useRef(null);
@@ -74,7 +72,7 @@ function SideBar() {
         {/* Brand + close */}
         <div className="flex items-center gap-2.5 px-4 h-[60px] shrink-0">
           <BrandLogo className="w-7 h-7" />
-          <span className="flex-1 text-[14px] font-semibold tracking-[-0.02em] text-zinc-100 truncate">{brand || "Menu"}</span>
+          <span className="flex-1" />
           <button type="button" data-no-busy onClick={close} className="topbar-btn !w-9 !h-9" aria-label="Close menu"><X className="w-4 h-4" /></button>
         </div>
 

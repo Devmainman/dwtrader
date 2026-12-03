@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Clock, Menu, X } from 'lucide-react';
-import logo from '../assets/Group.svg';
+import { BrandLogo } from '../lib/useBrand';
 import { API_BASE_URL, STATIC_BASE_URL } from '../api/config';
 import { renderMarkdown } from '../lib/markdown';
 import './landing.css';
@@ -43,8 +43,7 @@ export function Shell({ children }) {
       <header className="ld-nav is-solid">
         <div className="max-w-[1320px] mx-auto flex items-center justify-between h-16 md:h-[68px] px-5 md:px-8">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <img src={logo} alt="" className="w-8 h-8" />
-            {brand && <span className="ld-brand">{brand}</span>}
+            <BrandLogo className="w-8 h-8" />
           </Link>
           <nav className="hidden lg:flex items-center gap-1">
             <Link to="/" className="ld-navlink">Home</Link>
@@ -77,8 +76,7 @@ export function Shell({ children }) {
       <footer className="ld-footer relative z-[2] px-5 md:px-8 pt-10 pb-8">
         <div className="max-w-[1320px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
           <Link to="/" className="flex items-center gap-2.5">
-            <img src={logo} alt="" className="w-7 h-7" />
-            {brand && <span className="ld-brand text-[16px]">{brand}</span>}
+            <BrandLogo className="w-7 h-7" />
           </Link>
           <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-[#a1a1aa]">
             <Link to="/" className="hover:text-white">Home</Link>

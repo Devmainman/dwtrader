@@ -4,7 +4,6 @@ import { ChevronLeft } from 'lucide-react';
 import WelcomeStep from './WelcomeStep';
 import { BrandLogo } from "../../../lib/useBrand";
 import LanguageDropdown from "../../../components/navigation/LanguageDropdown";
-import useBrand from "../../../lib/useBrand";
 import PhoneVerificationStep from './PhoneVerificationStep';
 import AddressVerificationStep from './AddressVerificationStep';
 import IDVerificationStep1 from './IDVerificationStep1';
@@ -13,7 +12,6 @@ import WebcamCaptureStep from './WebcamCaptureStep';
 import VerificationCompleteStep from './VerificationCompleteStep';
 
 export default function InputDesign() {
-  const brand = useBrand();
   // /welcome?step=4|5|6 opens one check directly (Settings → Redo / Start). In that case
   // finishing it ends the flow instead of walking through every later step.
   const location = useLocation();
@@ -120,7 +118,6 @@ export default function InputDesign() {
       <header className="flex items-center justify-between px-5 sm:px-8 h-[68px]">
         <div className="flex items-center gap-2">
           <BrandLogo className="w-8 h-8" />
-          {brand && <span className="text-[15px] font-semibold tracking-[-0.02em]">{brand}</span>}
         </div>
         <LanguageDropdown variant="icon" />
       </header>

@@ -100,7 +100,7 @@ function FullScreenStatus({ text }) {
     <div className="min-h-[100dvh] flex flex-col items-center justify-center gap-5 bg-[var(--page)] text-zinc-100">
       <span className="relative flex items-center justify-center w-16 h-16">
         <span className="absolute inset-0 rounded-full border-2 border-white/10 border-t-blue-500 animate-spin" />
-        <BrandLogo className="w-8 h-8" />
+        <BrandLogo square className="w-8 h-8" />
       </span>
       {text && <p className="text-[14px] font-medium text-neutral-300">{text}</p>}
     </div>

@@ -8,7 +8,7 @@ import {
   LineChart, Cpu, CreditCard, Lock, Wallet, X, PieChart, Trophy, ArrowLeftRight, History
 } from "lucide-react";
 import "./Navbar.css";
-import logo from "./assets/Group.svg";
+import { BrandLogo } from "./lib/useBrand";
 import Duo from "./components/icons/Duo";
 
 const TABS = [
@@ -119,7 +119,7 @@ const Navbar = ({ style = {} }) => {
             if (!t) {
               return (
                 <button key="action" type="button" data-no-busy className={`nav-logo ${open ? "is-open" : ""}`} onClick={() => setOpen((v) => !v)} aria-label="Quick actions" aria-expanded={open}>
-                  <img src={logo} alt="" className="action-icon brand-logo" />
+                  <BrandLogo square className="action-icon" />
                 </button>
               );
             }

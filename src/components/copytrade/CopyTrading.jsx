@@ -17,8 +17,7 @@ const SORTS = [
   { value: 'winRate', label: 'Win rate' },
   { value: 'drawdown', label: 'Lowest drawdown' },
   { value: 'followers', label: 'Most followed' },
-  { value: 'copiers', label: 'Most copied' },
-  { value: 'newest', label: 'Newest' }
+  { value: 'copiers', label: 'Most copied' }
 ];
 
 function TraderCard({ t, currency, onOpen, onCopy, onManage, onFollowChange }) {

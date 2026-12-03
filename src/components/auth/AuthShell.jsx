@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldCheck, Wallet, ArrowLeftRight, TrendingUp, TrendingDown } from 'lucide-react';
 import LanguageDropdown from '../navigation/LanguageDropdown';
-import useBrand from '../../lib/useBrand';
 import { BrandLogo } from '../../lib/useBrand';
 
 const COINS = ['BTC', 'ETH', 'SOL'];
@@ -24,13 +23,12 @@ function useTicker() {
   return rows;
 }
 
-function BrandPanel({ brand }) {
+function BrandPanel() {
   const rows = useTicker();
   return (
     <aside className="auth-panel hidden lg:flex flex-col justify-between p-10 xl:p-14">
       <Link to="/" className="flex items-center gap-2.5 relative z-[1]">
         <BrandLogo className="w-9 h-9" />
-        {brand && <span className="text-[17px] font-semibold tracking-[-0.02em] text-white">{brand}</span>}
       </Link>
       <div className="relative z-[1] max-w-[440px]">
         <h2 className="text-[38px] xl:text-[44px] leading-[1.05] font-light tracking-[-0.035em] text-white">Your crypto,<br /><span className="font-semibold">all in one place.</span></h2>
@@ -65,15 +63,13 @@ function BrandPanel({ brand }) {
 }
 
 export default function AuthShell({ title, subtitle, children, footer }) {
-  const brand = useBrand();
   return (
     <div className="auth-root min-h-[100dvh] grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] bg-[var(--page)] text-zinc-100">
-      <BrandPanel brand={brand} />
+      <BrandPanel />
       <main className="flex flex-col min-h-[100dvh]">
         <header className="flex items-center justify-between px-5 sm:px-8 h-[68px] shrink-0">
           <Link to="/" className="flex items-center gap-2 lg:invisible">
             <BrandLogo className="w-8 h-8" />
-            {brand && <span className="text-[15px] font-semibold tracking-[-0.02em]">{brand}</span>}
           </Link>
           <LanguageDropdown variant="icon" />
         </header>

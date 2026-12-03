@@ -9,7 +9,7 @@ import {
   ArrowRight, ArrowUpRight, ChevronDown, Lock, Fingerprint, PenLine, Bell, Signal, Wifi, BatteryFull,
   LineChart, Copy, Coins, Building2, Cpu, Plus, Menu, X, Wallet, ArrowLeftRight, QrCode, BadgeCheck, Send, Bitcoin,
 } from 'lucide-react';
-import logo from '../assets/Group.svg';
+import { BrandLogo } from '../lib/useBrand';
 import { API_BASE_URL } from '../api/config';
 import { HelpCategoryCard } from './Help';
 import './landing.css';
@@ -330,8 +330,7 @@ export default function Landing() {
         )}
         <div className="max-w-[1320px] mx-auto flex items-center justify-between h-16 md:h-[68px] px-5 md:px-8">
           <a href="#top" onClick={go('top')} className="flex items-center gap-2.5 min-w-0 mr-3">
-            <img src={logo} alt="" className="w-8 h-8 shrink-0" />
-            {brand && <span className="ld-brand truncate">{brand}</span>}
+            <BrandLogo className="w-8 h-8" />
           </a>
           <nav className="hidden lg:flex items-center gap-1 text-[14px]" onMouseLeave={() => setMega(false)}>
             <div className="relative">
@@ -631,8 +630,7 @@ export default function Landing() {
       <footer className="ld-footer relative px-5 md:px-8 pt-10 pb-8">
         <div className="max-w-[1240px] mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-5">
           <div className="flex items-center gap-2.5">
-            <img src={logo} alt="" className="w-7 h-7" />
-            {brand && <span className="ld-brand text-[16px]">{brand}</span>}
+            <BrandLogo className="w-7 h-7" />
           </div>
           <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-[#a1a1aa]">
             <a href="#crypto" onClick={go('crypto')} className="hover:text-white">Crypto</a>
