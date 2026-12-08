@@ -14,7 +14,7 @@ function Steps({ items }) {
     <ol className="grid gap-3 md:grid-cols-4">
       {items.map(([t, d], i) => (
         <li key={t} className="sx-panel p-5 sx-reveal" style={{ transitionDelay: `${i * 70}ms` }}>
-          <span className="sx-mono text-[12px] text-[#8fb6ff]">{String(i + 1).padStart(2, '0')}</span>
+          <span className="sx-mono text-[12px] text-[var(--accent)]">{String(i + 1).padStart(2, '0')}</span>
           <p className="font-medium mt-3">{t}</p>
           <p className="text-[13px] sx-muted mt-1.5 leading-relaxed">{d}</p>
         </li>
@@ -29,7 +29,7 @@ function ProductLayout({ eyebrow, title, lead, steps, children, icon: Icon, reve
   return (
     <SiteShell revealKey={revealKey}>
       <PageHero eyebrow={eyebrow} title={title} lead={lead} crumbs={[{ label: 'Products' }, { label: eyebrow }]}
-        aside={<div className="hidden lg:flex justify-end"><span className="w-28 h-28 rounded-[28px] grid place-items-center bg-[rgba(59,130,246,.1)] border border-[rgba(59,130,246,.25)] text-[#9cc3ff]"><Icon className="w-12 h-12" strokeWidth={1.4} /></span></div>}>
+        aside={<div className="hidden lg:flex justify-end"><span className="w-28 h-28 rounded-[28px] grid place-items-center bg-[rgba(255,107,44,.08)] border border-[rgba(255,107,44,.25)] text-[var(--accent-2)]"><Icon className="w-12 h-12" strokeWidth={1.4} /></span></div>}>
         <div className="mt-8 flex flex-wrap gap-3"><Link to="/signup" className="sx-btn sx-btn-primary">Get started<ArrowRight className="w-4 h-4" /></Link><Link to="/auth" className="sx-btn sx-btn-ghost">Log in</Link></div>
       </PageHero>
       <section className="pb-14"><div className="sx-wrap"><p className="sx-eyebrow mb-5">How it works</p><Steps items={steps} /></div></section>
@@ -57,7 +57,7 @@ function CopyTradingPage() {
               <div className="flex items-center gap-3">
                 <Logo src={fileUrl(t.avatar)} label={t.username} size={44} />
                 <div className="min-w-0">
-                  <p className="font-medium truncate flex items-center gap-1.5">{t.username}{t.badge && t.badge !== 'none' && <CheckCircle2 className={`w-4 h-4 ${t.badge === 'gold' ? 'text-[#f5a524]' : 'text-[#3b82f6]'}`} />}</p>
+                  <p className="font-medium truncate flex items-center gap-1.5">{t.username}{t.badge && t.badge !== 'none' && <CheckCircle2 className={`w-4 h-4 ${t.badge === 'gold' ? 'text-[#f5a524]' : 'text-[var(--accent)]'}`} />}</p>
                   <p className="text-[12px] sx-dim truncate">{[t.fullName, t.country].filter(Boolean).join(' · ')}</p>
                 </div>
               </div>

@@ -213,7 +213,7 @@ export function createGlobe(canvas, { dots, mobile = false, labels = new Map() }
           float head = fract(uTime * 0.28 + uOffset);
           float trail = clamp(1.0 - (head - vT) / 0.28, 0.0, 1.0) * step(vT, head);
           float base = 0.18;
-          vec3 col = mix(vec3(0.25, 0.55, 1.0), vec3(0.4, 0.95, 1.0), trail);
+          vec3 col = mix(vec3(1.0, 0.42, 0.17), vec3(1.0, 0.78, 0.55), trail);
           gl_FragColor = vec4(col, (base + trail * 0.95) * uOpacity);
         }`
     });
@@ -242,10 +242,11 @@ export function createGlobe(canvas, { dots, mobile = false, labels = new Map() }
   };
   resize();
 
-  const tmp = new THREE.Vector3(); const camDir = new THREE.Vector3();
+  const tmp = new THREE.Vector3(); const camDir = new THREE.Vector3(); const normal = new THREE.Vector3();
+  // Off-screen the loop stops completely (no frames scheduled) and restarts when shown again.
   const frame = (now) => {
+    if (!running) { raf = 0; return; }
     raf = requestAnimationFrame(frame);
-    if (!running) return;
     const time = (now - t0) / 1000;
     progress += (target - progress) * (reduced ? 1 : 0.06);
     const v = viewAt(progress);
@@ -284,7 +285,7 @@ export function createGlobe(canvas, { dots, mobile = false, labels = new Map() }
         const el = labels.get(c.id); if (!el) return;
         tmp.set(cityPos[i * 3], cityPos[i * 3 + 1], cityPos[i * 3 + 2]);
         spin.localToWorld(tmp);
-        const normal = tmp.clone().sub(tilt.position).normalize();
+        normal.copy(tmp).sub(tilt.position).normalize();
         const facing = -normal.dot(camDir);
         tmp.project(camera);
         const x = (tmp.x * 0.5 + 0.5) * w; const y = (-tmp.y * 0.5 + 0.5) * h;
@@ -304,7 +305,7 @@ export function createGlobe(canvas, { dots, mobile = false, labels = new Map() }
       CITIES.forEach((c, i) => { cityOpen[i] = openById[c.id] ? 1 : 0; });
       cityGeo.attributes.aOpen.needsUpdate = true;
     },
-    setRunning: (on) => { running = on; if (on) t0 = performance.now() - 1000; },
+    setRunning: (on) => { const was = running; running = on; if (on && !was) t0 = performance.now() - 1000; if (on && !raf) raf = requestAnimationFrame(frame); },
     resize,
     dispose: () => {
       cancelAnimationFrame(raf); clearInterval(sunTimer);

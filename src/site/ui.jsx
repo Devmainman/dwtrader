@@ -223,7 +223,7 @@ export function Logo({ src, label, size = 28 }) {
   const [bad, setBad] = useState(!src);
   useEffect(() => setBad(!src), [src]);
   if (bad) {
-    return <span style={{ width: size, height: size, fontSize: size * 0.34 }} className="rounded-full shrink-0 grid place-items-center font-semibold bg-[rgba(59,130,246,.14)] text-[#9cc3ff] border border-[rgba(59,130,246,.25)]">{String(label || '?').replace(/[^A-Z0-9]/gi, '').slice(0, 3).toUpperCase()}</span>;
+    return <span style={{ width: size, height: size, fontSize: size * 0.34 }} className="rounded-full shrink-0 grid place-items-center font-semibold bg-[rgba(255,107,44,.1)] text-[var(--accent-2)] border border-[rgba(255,107,44,.25)]">{String(label || '?').replace(/[^A-Z0-9]/gi, '').slice(0, 3).toUpperCase()}</span>;
   }
   return <img src={src} alt="" width={size} height={size} loading="lazy" onError={() => setBad(true)} className="rounded-full shrink-0 bg-white/[.04] object-contain" style={{ width: size, height: size }} />;
 }

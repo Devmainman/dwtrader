@@ -148,6 +148,7 @@ export const loadBots = () => api('/public/site/bots');
 export const loadStaking = () => api('/public/site/staking');
 export const loadRealEstate = () => api('/public/site/real-estate');
 export const loadPage = (slug) => api(`/public/site/pages/${slug}`);
+export const loadTestimonials = () => api('/public/site/testimonials').then((x) => x.testimonials || []);
 export const loadCoins = () => api('/public/crypto');
 export const loadFaq = () => getJSON(`${API_BASE_URL}/public/faq/categories`).then((j) => (Array.isArray(j.data) ? j.data : []));
 

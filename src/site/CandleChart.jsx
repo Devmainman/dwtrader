@@ -108,7 +108,7 @@ export default function CandleChart({ height = 460, compact = false }) {
 
     // EMAs
     const line = (vals, color) => { g.strokeStyle = color; g.lineWidth = 1.4; g.beginPath(); let started = false; vals.forEach((v, i) => { if (v == null) return; if (!started) { g.moveTo(x(i), y(v)); started = true; } else g.lineTo(x(i), y(v)); }); g.stroke(); };
-    line(ind.e50, 'rgba(245,165,36,.85)'); line(ind.e20, 'rgba(96,165,250,.95)');
+    line(ind.e50, 'rgba(169,194,255,.8)'); line(ind.e20, 'rgba(255,107,44,.95)');
 
     // candles
     candles.forEach((c, i) => {
@@ -128,8 +128,8 @@ export default function CandleChart({ height = 460, compact = false }) {
     const toPx = (pt) => [x(pt.i), y(pt.p)];
     [...lines, ...(drag.current ? [drag.current] : [])].forEach((ln) => {
       const [ax, ay] = toPx(ln.a); const [bx, by] = toPx(ln.b);
-      g.strokeStyle = '#22d3ee'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
-      g.fillStyle = '#22d3ee'; [[ax, ay], [bx, by]].forEach(([px, py]) => { g.beginPath(); g.arc(px, py, 3, 0, Math.PI * 2); g.fill(); });
+      g.strokeStyle = '#ffb07a'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+      g.fillStyle = '#ffb07a'; [[ax, ay], [bx, by]].forEach(([px, py]) => { g.beginPath(); g.arc(px, py, 3, 0, Math.PI * 2); g.fill(); });
     });
 
     // RSI pane
@@ -137,9 +137,9 @@ export default function CandleChart({ height = 460, compact = false }) {
       const top = mainH; const rh = rsiH;
       const ry = (v) => top + 8 + (1 - v / 100) * (rh - 16);
       g.strokeStyle = 'rgba(148,163,184,.14)'; g.beginPath(); g.moveTo(0, top + 0.5); g.lineTo(W, top + 0.5); g.stroke();
-      g.fillStyle = 'rgba(139,92,246,.07)'; g.fillRect(0, ry(70), plotW, ry(30) - ry(70));
+      g.fillStyle = 'rgba(255,107,44,.06)'; g.fillRect(0, ry(70), plotW, ry(30) - ry(70));
       [30, 70].forEach((lv) => { g.setLineDash([2, 4]); g.strokeStyle = 'rgba(148,163,184,.25)'; g.beginPath(); g.moveTo(0, ry(lv)); g.lineTo(plotW, ry(lv)); g.stroke(); g.setLineDash([]); g.fillStyle = AXIS; g.fillText(String(lv), plotW + 8, ry(lv)); });
-      g.strokeStyle = '#a78bfa'; g.lineWidth = 1.3; g.beginPath(); let s = false;
+      g.strokeStyle = '#ffb07a'; g.lineWidth = 1.3; g.beginPath(); let s = false;
       ind.rsi.forEach((v, i) => { if (v == null) return; if (!s) { g.moveTo(x(i), ry(v)); s = true; } else g.lineTo(x(i), ry(v)); });
       g.stroke();
       g.fillStyle = AXIS; g.textAlign = 'left'; g.fillText('RSI 14', 8, top + 12);
@@ -226,7 +226,7 @@ export default function CandleChart({ height = 460, compact = false }) {
               <span className="sx-muted">L <b className="font-normal text-[var(--text)]">{fmtPrice(shown.l)}</b></span>
               <span className="sx-muted">C <b className="font-normal text-[var(--text)]">{fmtPrice(shown.c)}</b></span>
               <span className={chg >= 0 ? 'sx-up' : 'sx-down'}>{fmtPct(chg)}</span>
-              <span className="max-sm:hidden"><span style={{ color: 'rgb(96,165,250)' }}>EMA 20</span> · <span style={{ color: 'rgb(245,165,36)' }}>EMA 50</span></span>
+              <span className="max-sm:hidden"><span style={{ color: '#ff6b2c' }}>EMA 20</span> · <span style={{ color: '#a9c2ff' }}>EMA 50</span></span>
             </div>
           )}
           <div ref={wrap} className="absolute inset-0" style={{ cursor: tool === 'line' ? 'crosshair' : 'default' }}>

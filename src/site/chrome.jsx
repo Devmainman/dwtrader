@@ -52,7 +52,7 @@ export function useFonts() {
     if (document.getElementById(id)) return;
     const l = document.createElement('link');
     l.id = id; l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap';
+    l.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap';
     document.head.appendChild(l);
   }, []);
 }
@@ -215,9 +215,16 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
-        <div className="mt-14 pt-6 border-t border-[var(--line)] flex flex-col md:flex-row gap-4 md:justify-between text-[12px] sx-dim">
-          <p>© {year}{s.websiteName ? ` ${s.websiteName}` : ''}. All rights reserved.</p>
-          <p className="max-w-[640px] leading-relaxed md:text-right">Market prices move quickly and trading carries risk, including the loss of the money you use. Nothing on this site is financial advice. <Link to="/legal/disclaimer" className="underline underline-offset-2 hover:text-white">Read the disclaimer</Link>.</p>
+        <div className="mt-14 pt-8 border-t border-[var(--line)] grid gap-6 lg:grid-cols-[1fr_2fr] text-[12px] sx-dim leading-relaxed">
+          <div>
+            <p>© {year}{s.websiteName ? ` ${s.websiteName}` : ''}. All rights reserved.</p>
+            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">{LEGAL.map((l) => <Link key={l.to} to={l.to} className="hover:text-white">{l.title}</Link>)}</p>
+          </div>
+          <div className="space-y-3">
+            <p><span className="text-[var(--muted)]">Risk warning.</span> Trading crypto, stocks, ETFs, indices, currencies, commodities and bonds carries a high level of risk, and prices can move quickly against you. You can lose some or all of the money you use, and leverage makes both gains and losses larger: a leveraged position can be closed automatically when the price moves against it.</p>
+            <p>Copy trading and automated bots repeat someone else’s decisions or a fixed strategy; they can lose money, and an expert’s past results do not predict future ones. Staking rewards and property project targets are stated terms, not guarantees.</p>
+            <p>Nothing on this site is financial, legal or tax advice. Only use money you can afford to lose, and make sure you understand the risks before you trade. <Link to="/legal/disclaimer" className="underline underline-offset-2 hover:text-white">Read the full disclaimer</Link>.</p>
+          </div>
         </div>
       </div>
     </footer>
