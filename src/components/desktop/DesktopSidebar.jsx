@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Gem, TrendingUp, Bot, Users, Cpu, PieChart, Building2, Layers,
   ArrowDownToLine, ArrowUpFromLine, History, Snowflake, CreditCard, Wallet, Trophy,
-  User, Signal, Bell, LifeBuoy, Gift, LogOut, Sparkles,
+  User, Crown, Signal, Bell, LifeBuoy, Gift, LogOut, Sparkles,
   Banknote, Fuel, BarChart3, Landmark, Boxes, CalendarClock, Hexagon,
 } from "lucide-react";
 import UserAvatar from "../UserAvatar";
@@ -49,6 +49,7 @@ export const NAV_GROUPS = [
   ] },
   { title: "Account", items: [
     { to: "/settings", label: "Profile", icon: User },
+    { to: "/accountupgrade", label: "Upgrade account", icon: Crown },
     { to: "/signal-packages", label: "Signal packages", icon: Signal },
     { to: "/notification", label: "Notifications", icon: Bell },
     { to: "/support", label: "Support", icon: LifeBuoy, also: ["/opensupport"] },
