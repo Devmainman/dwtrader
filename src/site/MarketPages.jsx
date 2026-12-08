@@ -13,10 +13,9 @@ import { PageHero, StatRow, MarketTable, Heatmap, ChangePill, RangeBar, Logo, Se
 const CTA = ({ title = 'See these markets on the charts.', text = 'Create a free account to open full charts and follow every market from one screen.' }) => (
   <section className="sx-section !pt-4">
     <div className="sx-wrap">
-      <div className="relative overflow-hidden sx-panel-solid p-8 md:p-12 flex flex-col md:flex-row md:items-center gap-6 justify-between sx-reveal">
-        <div className="absolute inset-0 sx-gridbg opacity-50" aria-hidden="true" />
-        <div className="relative max-w-[560px]"><h2 className="sx-h3 !text-[clamp(22px,2.6vw,32px)]">{title}</h2><p className="sx-muted mt-3 text-[14px] leading-relaxed">{text}</p></div>
-        <div className="relative flex gap-3 shrink-0"><Link to="/signup" className="sx-btn sx-btn-primary">Get started<ArrowRight className="w-4 h-4" /></Link><Link to="/auth" className="sx-btn sx-btn-ghost">Log in</Link></div>
+      <div className="sx-panel-solid p-8 md:p-12 flex flex-col md:flex-row md:items-center gap-6 justify-between sx-reveal">
+        <div className="max-w-[560px]"><h2 className="sx-h3 !text-[clamp(22px,2.6vw,32px)]">{title}</h2><p className="sx-muted mt-3 text-[14px] leading-relaxed">{text}</p></div>
+        <div className="flex gap-3 shrink-0"><Link to="/signup" className="sx-btn sx-btn-primary">Get started</Link><Link to="/auth" className="sx-btn sx-btn-ghost">Log in</Link></div>
       </div>
     </div>
   </section>
@@ -253,7 +252,7 @@ function OverviewBlock({ title, to, rows, loading, kind }) {
     <div className="sx-panel-solid overflow-hidden sx-reveal">
       <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--line)]">
         <p className="font-medium">{title}</p>
-        <Link to={to} className="text-[12px] sx-muted hover:text-white inline-flex items-center gap-1">See all<ArrowUpRight className="w-3.5 h-3.5" /></Link>
+        <Link to={to} className="text-[12.5px] sx-muted hover:text-[var(--text)] inline-flex items-center gap-1">See all<ArrowUpRight className="w-3.5 h-3.5" /></Link>
       </div>
       {loading && !rows.length ? <div className="p-5 space-y-3">{Array.from({ length: 5 }).map((_, i) => <div key={i} className="sx-skel h-5" />)}</div> : (
         <ul className="divide-y divide-[var(--line)]">

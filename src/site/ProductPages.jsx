@@ -13,9 +13,9 @@ function Steps({ items }) {
   return (
     <ol className="grid gap-3 md:grid-cols-4">
       {items.map(([t, d], i) => (
-        <li key={t} className="sx-panel p-5 sx-reveal" style={{ transitionDelay: `${i * 70}ms` }}>
-          <span className="sx-mono text-[12px] text-[var(--accent)]">{String(i + 1).padStart(2, '0')}</span>
-          <p className="font-medium mt-3">{t}</p>
+        <li key={t} className="sx-panel-solid p-6 min-h-[190px] flex flex-col sx-reveal" style={{ transitionDelay: `${i * 70}ms` }}>
+          <span className="w-6 h-6 rounded-full bg-[var(--accent)] text-white text-[12px] font-medium grid place-items-center">{i + 1}</span>
+          <p className="font-medium mt-auto pt-8">{t}</p>
           <p className="text-[13px] sx-muted mt-1.5 leading-relaxed">{d}</p>
         </li>
       ))}
@@ -25,15 +25,19 @@ function Steps({ items }) {
 
 const Term = ({ k, v }) => (<div><p className="text-[11px] sx-mono uppercase tracking-[.08em] sx-dim">{k}</p><p className="mt-1.5 text-[14px] sx-mono">{v}</p></div>);
 
-function ProductLayout({ eyebrow, title, lead, steps, children, icon: Icon, revealKey }) {
+function ProductLayout({ eyebrow, title, lead, steps, children, revealKey }) {
   return (
     <SiteShell revealKey={revealKey}>
-      <PageHero eyebrow={eyebrow} title={title} lead={lead} crumbs={[{ label: 'Products' }, { label: eyebrow }]}
-        aside={<div className="hidden lg:flex justify-end"><span className="w-28 h-28 rounded-[28px] grid place-items-center bg-[rgba(255,107,44,.08)] border border-[rgba(255,107,44,.25)] text-[var(--accent-2)]"><Icon className="w-12 h-12" strokeWidth={1.4} /></span></div>}>
-        <div className="mt-8 flex flex-wrap gap-3"><Link to="/signup" className="sx-btn sx-btn-primary">Get started<ArrowRight className="w-4 h-4" /></Link><Link to="/auth" className="sx-btn sx-btn-ghost">Log in</Link></div>
+      <PageHero eyebrow={eyebrow} title={title} lead={lead} cta={false}>
+        <div className="mt-9 flex flex-wrap justify-center gap-3"><Link to="/signup" className="sx-btn sx-btn-primary">Get started</Link><Link to="/auth" className="sx-btn sx-btn-ghost">Log in</Link></div>
       </PageHero>
-      <section className="pb-14"><div className="sx-wrap"><p className="sx-eyebrow mb-5">How it works</p><Steps items={steps} /></div></section>
       <section className="pb-24"><div className="sx-wrap">{children}</div></section>
+      <section className="relative sx-gridbg pt-20 md:pt-24 pb-24">
+        <div className="sx-wrap">
+          <div className="text-center mb-12"><p className="sx-eyebrow">How it works</p><h2 className="sx-h2 mt-4 max-w-[18ch] mx-auto">{`Get started with ${eyebrow.toLowerCase()} in ${steps.length} easy steps`}</h2></div>
+          <Steps items={steps} />
+        </div>
+      </section>
     </SiteShell>
   );
 }
@@ -53,7 +57,7 @@ function CopyTradingPage() {
       {loading && !list.length ? <Loading /> : !list.length ? <div className="sx-panel-solid"><Empty offline={!!error} title={error ? 'Unavailable right now' : 'No experts listed yet'} text="Check back soon." /></div> : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {list.map((t, i) => (
-            <article key={t.id} className="sx-panel sx-card-hover p-5 sx-reveal" style={{ transitionDelay: `${(i % 3) * 60}ms` }}>
+            <article key={t.id} className="sx-panel-solid sx-card-hover p-5 sx-reveal" style={{ transitionDelay: `${(i % 3) * 60}ms` }}>
               <div className="flex items-center gap-3">
                 <Logo src={fileUrl(t.avatar)} label={t.username} size={44} />
                 <div className="min-w-0">
@@ -91,7 +95,7 @@ function BotsPage() {
       {loading && !list.length ? <Loading /> : !list.length ? <div className="sx-panel-solid"><Empty offline={!!error} title={error ? 'Unavailable right now' : 'No bots available right now'} text="New bots appear here as soon as they are available." /></div> : (
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {list.map((b, i) => (
-            <article key={b.name} className="sx-panel sx-card-hover p-6 sx-reveal flex flex-col" style={{ transitionDelay: `${(i % 3) * 60}ms` }}>
+            <article key={b.name} className="sx-panel-solid sx-card-hover p-6 sx-reveal flex flex-col" style={{ transitionDelay: `${(i % 3) * 60}ms` }}>
               <div className="flex items-center justify-between"><span className="sx-icon-box"><Bot className="w-[18px] h-[18px]" /></span><span className="sx-chip">{b.strategy}</span></div>
               <p className="text-[18px] font-medium mt-5">{b.name}</p>
               {b.description && <p className="text-[13px] sx-muted mt-2 leading-relaxed">{b.description}</p>}
@@ -124,7 +128,7 @@ function StakingPage() {
       steps={[['Pick a coin', 'Each plan shows its rate, reward cycle, lock period and limits.'], ['Stake an amount', 'Stake between the plan’s minimum and maximum.'], ['Rewards on a cycle', 'Rewards are added daily, weekly or monthly, depending on the plan.'], ['Unstake', 'Flexible plans can be ended any time; locked plans at the end of the term.']]}>
       <h2 className="sx-h3 mb-6">Staking plans</h2>
       {loading && !list.length ? <Loading /> : !list.length ? <div className="sx-panel-solid"><Empty offline={!!error} title={error ? 'Unavailable right now' : 'No staking plans right now'} /></div> : (
-        <div className="sx-panel-solid overflow-hidden">
+        <div className="sx-tablebox overflow-hidden">
           <div className="sx-table-wrap">
             <table className="sx-table">
               <thead><tr><th>Coin</th><th className="r">Rate (yearly)</th><th>Rewards</th><th>Lock</th><th className="r max-md:hidden">Minimum</th><th className="r max-md:hidden">Maximum</th><th className="max-md:hidden">Early exit</th></tr></thead>
@@ -168,7 +172,7 @@ function RealEstatePage() {
           {list.map((p, i) => {
             const funded = p.fundingTarget > 0 ? Math.min(100, (p.amountRaised / p.fundingTarget) * 100) : 0;
             return (
-              <article key={p.slug || p.title} className="sx-panel sx-card-hover overflow-hidden sx-reveal flex flex-col" style={{ transitionDelay: `${(i % 3) * 60}ms` }}>
+              <article key={p.slug || p.title} className="sx-panel-solid sx-card-hover overflow-hidden sx-reveal flex flex-col" style={{ transitionDelay: `${(i % 3) * 60}ms` }}>
                 <div className="relative aspect-[16/10] bg-[var(--panel2)]">
                   {p.image ? <img src={fileUrl(p.image)} alt="" loading="lazy" className="w-full h-full object-cover" /> : <div className="w-full h-full grid place-items-center"><Building2 className="w-10 h-10 sx-dim" /></div>}
                   <span className={`absolute top-3 left-3 sx-chip !bg-[rgba(6,8,12,.75)] backdrop-blur ${p.status === 'open' ? 'sx-up' : ''}`}>{p.status === 'open' ? 'Open' : 'Closed'}</span>

@@ -1,31 +1,23 @@
-// Public blog (/blog and /blog/:slug). Same look as the landing page: Geist type,
-// near-black stage with a warm glow, the public site header and footer. Articles and
-// categories come from the admin panel.
+// Public blog (/blog and /blog/:slug), in the light public-site style with its header and footer.
+// Articles and categories come from the admin panel.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
-import { SiteHeader, SiteFooter, useFonts } from '../site/chrome';
+import SiteShell from '../site/chrome';
 import { API_BASE_URL, STATIC_BASE_URL } from '../api/config';
 import { renderMarkdown } from '../lib/markdown';
-import './landing.css';
 import './blog.css';
 
 export const fileUrl = (p) => (p ? (/^https?:/.test(p) ? p : `${STATIC_BASE_URL}${p}`) : '');
 const day = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 export const getJSON = (path) => fetch(`${API_BASE_URL}${path}`).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || 'Not found'); return j.data; });
 
-/** Blog and Help pages use the public site's header and footer; the page bodies keep their own styles. */
+/** Blog and Help pages: the public site's light header and footer around the page body. */
 export function Shell({ children }) {
-  useFonts();
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
-    <div className="sx ld bl">
-      <div className="bl-glow" aria-hidden="true" />
-      <SiteHeader tape={false} transparent={false} />
-      <main className="relative z-[2] pt-28 md:pt-36 pb-20 min-h-screen">{children}</main>
-      <SiteFooter />
-    </div>
+    <SiteShell className="bl">
+      <div className="pt-12 md:pt-24 pb-24 min-h-[60vh]">{children}</div>
+    </SiteShell>
   );
 }
 
@@ -42,13 +34,13 @@ function PostCard({ post, i = 0, big = false }) {
         <div className="w-full h-full transition-transform duration-700 group-hover:scale-[1.03]"><Cover post={post} /></div>
       </div>
       <div className={big ? 'md:py-4' : 'pt-4'}>
-        <p className="ld-label !text-[10px] flex items-center gap-2">
+        <p className="ld-label is-plain !text-[12px] flex items-center gap-2">
           {post.category?.name && <span className="text-[color:var(--blue-soft)]">{post.category.name}</span>}
           <span>{day(post.publishedAt)}</span>
         </p>
-        <h3 className={`mt-2 font-[family-name:var(--display)] tracking-[-.03em] text-white group-hover:text-[color:var(--blue-soft)] transition-colors ${big ? 'text-[26px] md:text-[34px] leading-[1.1] font-light' : 'text-[19px] leading-snug font-normal'}`}>{post.title}</h3>
-        {post.excerpt && <p className={`mt-2 text-[#a1a1aa] leading-relaxed ${big ? 'text-[15px]' : 'text-[14px] line-clamp-3'}`}>{post.excerpt}</p>}
-        <p className="mt-3 text-[12px] text-[#71717a] flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" />{post.readMinutes || 1} min read</p>
+        <h3 className={`mt-2 font-[family-name:var(--display)] tracking-[-.03em] text-black group-hover:text-[color:var(--blue-soft)] transition-colors ${big ? 'text-[26px] md:text-[34px] leading-[1.1] font-light' : 'text-[19px] leading-snug font-normal'}`}>{post.title}</h3>
+        {post.excerpt && <p className={`mt-2 text-[#5c5c5c] leading-relaxed ${big ? 'text-[15px]' : 'text-[14px] line-clamp-3'}`}>{post.excerpt}</p>}
+        <p className="mt-3 text-[12px] text-[#8f8f8f] flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" />{post.readMinutes || 1} min read</p>
       </div>
     </Link>
   );
@@ -77,18 +69,20 @@ export function BlogIndex() {
   return (
     <Shell>
       <section className="max-w-[1320px] mx-auto px-5 md:px-8">
+        <div className="text-center">
         <p className="ld-label ld-rise">Blog</p>
-        <h1 className="ld-display mt-4 max-w-[16ch] ld-rise" style={{ animationDelay: '80ms' }}>{title ? title : <>Notes on money, <em>markets</em> and the app.</>}</h1>
+        <h1 className="ld-display mt-4 max-w-[16ch] mx-auto ld-rise" style={{ animationDelay: '80ms' }}>{title ? title : <>Notes on money, <em>markets</em> and the app.</>}</h1>
         {cats.length > 0 && (
-          <div className="mt-8 flex flex-wrap gap-2 ld-rise" style={{ animationDelay: '160ms' }}>
+          <div className="mt-8 flex flex-wrap justify-center gap-2 ld-rise" style={{ animationDelay: '160ms' }}>
             <button type="button" onClick={() => navigate('/blog')} className={`bl-chip ${!active ? 'is-on' : ''}`}>All</button>
             {cats.map((c) => <button key={c.slug} type="button" onClick={() => navigate(`/blog?category=${c.slug}`)} className={`bl-chip ${active === c.slug ? 'is-on' : ''}`}>{c.name}<span>{c.posts}</span></button>)}
           </div>
         )}
+        </div>
 
-        <div className="mt-12">
+        <div className="mt-12 md:mt-16">
           {state.items === null ? (
-            <div className="grid md:grid-cols-3 gap-8">{[0, 1, 2].map((i) => <div key={i} className="aspect-[16/10] rounded-2xl bg-white/[.04] animate-pulse" />)}</div>
+            <div className="grid md:grid-cols-3 gap-8">{[0, 1, 2].map((i) => <div key={i} className="aspect-[16/10] rounded-2xl bg-black/[.05] animate-pulse" />)}</div>
           ) : !state.items.length ? (
             <p className="ld-lead py-20 text-center">{state.error ? 'The blog could not be loaded right now.' : 'No articles here yet. Check back soon.'}</p>
           ) : (
@@ -124,19 +118,19 @@ export function BlogPostPage() {
           <Link to="/blog" className="ld-btn ld-btn-light mt-8">Back to the blog</Link>
         </section>
       ) : !post ? (
-        <div className="max-w-[760px] mx-auto px-5 space-y-4"><div className="h-12 rounded-xl bg-white/[.04] animate-pulse" /><div className="aspect-[16/9] rounded-2xl bg-white/[.04] animate-pulse" /></div>
+        <div className="max-w-[760px] mx-auto px-5 space-y-4"><div className="h-12 rounded-xl bg-black/[.05] animate-pulse" /><div className="aspect-[16/9] rounded-2xl bg-black/[.05] animate-pulse" /></div>
       ) : (
         <article>
           <header className="max-w-[820px] mx-auto px-5 md:px-8">
-            <Link to="/blog" className="inline-flex items-center gap-2 text-[13px] text-[#a1a1aa] hover:text-white"><ArrowLeft className="w-4 h-4" />All articles</Link>
-            <p className="ld-label mt-8 ld-rise flex flex-wrap items-center gap-3">
+            <Link to="/blog" className="inline-flex items-center gap-2 text-[13px] text-[#5c5c5c] hover:text-black"><ArrowLeft className="w-4 h-4" />All articles</Link>
+            <p className="ld-label is-plain mt-8 ld-rise flex flex-wrap items-center gap-3">
               {post.category && <Link to={`/blog?category=${post.category.slug}`} className="text-[color:var(--blue-soft)]">{post.category.name}</Link>}
               <span>{day(post.publishedAt)}</span>
               <span>{post.readMinutes || 1} min read</span>
             </p>
             <h1 className="ld-h2 mt-4 ld-rise" style={{ animationDelay: '80ms' }}>{post.title}</h1>
             {post.excerpt && <p className="ld-lead mt-5 !text-[17px] ld-rise" style={{ animationDelay: '160ms' }}>{post.excerpt}</p>}
-            {post.authorName && <p className="mt-5 text-[13px] text-[#a1a1aa]">By {post.authorName}</p>}
+            {post.authorName && <p className="mt-5 text-[13px] text-[#5c5c5c]">By {post.authorName}</p>}
           </header>
           {post.coverImage && (
             <div className="max-w-[1080px] mx-auto px-5 md:px-8 mt-10 ld-rise" style={{ animationDelay: '220ms' }}>

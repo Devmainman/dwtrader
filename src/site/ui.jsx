@@ -2,7 +2,7 @@
 // sortable/searchable table, a heatmap, page heroes and empty / loading states.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, ChevronsUpDown, ArrowUp, ArrowDown, ChevronRight, WifiOff } from 'lucide-react';
+import { Search, ChevronsUpDown, ArrowUp, ArrowDown, WifiOff } from 'lucide-react';
 import { fmtPct } from './data';
 
 export function Spark({ data, width = 110, height = 32, up, className = '', fill = true }) {
@@ -46,27 +46,22 @@ export function SectionHead({ eyebrow, title, lead, action, center = false, clas
   );
 }
 
-export function PageHero({ eyebrow, title, lead, crumbs = [], children, aside }) {
+/**
+ * Inner-page hero, centred like the client's earlier site: pill, big heading, lead and a green
+ * button (pass cta={false} to hide it, or { to, label } to change it). `children` render below.
+ * `crumbs` and `aside` are accepted for older callers but not shown. align="left" for text pages.
+ */
+export function PageHero({ eyebrow, title, lead, children, cta = true, align = 'center' }) {
+  const button = cta === true ? { to: '/signup', label: 'Get started' } : cta;
+  const left = align === 'left';
   return (
-    <section className="sx-pagehero">
-      <div className="absolute inset-0 sx-gridbg opacity-70" aria-hidden="true" />
-      <div className="sx-glow w-[560px] h-[560px] -top-60 left-1/2 -translate-x-1/2" aria-hidden="true" />
-      <div className="sx-wrap relative">
-        {crumbs.length > 0 && (
-          <nav className="sx-crumbs mb-6" aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
-            {crumbs.map((c) => <span key={c.label} className="inline-flex items-center gap-2"><ChevronRight className="w-3 h-3" />{c.to ? <Link to={c.to}>{c.label}</Link> : <span className="sx-muted">{c.label}</span>}</span>)}
-          </nav>
-        )}
-        <div className={`grid gap-10 ${aside ? 'lg:grid-cols-[1.25fr_1fr] items-end' : ''}`}>
-          <div>
-            {eyebrow && <p className="sx-eyebrow">{eyebrow}</p>}
-            <h1 className="sx-h1 mt-5 !text-[clamp(40px,6vw,76px)] max-w-[15ch]">{title}</h1>
-            {lead && <p className="sx-lead mt-6 max-w-[620px]">{lead}</p>}
-            {children}
-          </div>
-          {aside}
-        </div>
+    <section className={`sx-pagehero ${left ? '!text-left' : ''}`}>
+      <div className={`sx-wrap relative ${left ? 'max-w-[880px]' : ''}`}>
+        {eyebrow && <p className="sx-eyebrow">{eyebrow}</p>}
+        <h1 className={`sx-h1 mt-4 max-w-[17ch] ${left ? '!ml-0' : ''}`}>{title}</h1>
+        {lead && <p className={`sx-lead mt-5 max-w-[640px] ${left ? '!ml-0' : ''}`}>{lead}</p>}
+        {button && <div className="mt-9"><Link to={button.to} className="sx-btn sx-btn-primary">{button.label}</Link></div>}
+        {children}
       </div>
     </section>
   );
@@ -144,7 +139,7 @@ export function MarketTable({ rows, columns, rowKey = (r) => r.symbol, search = 
   const toggle = (key) => setSort((s) => (s?.key === key ? { key, dir: s.dir === 'desc' ? 'asc' : 'desc' } : { key, dir: 'desc' }));
 
   return (
-    <div className="sx-panel-solid overflow-hidden">
+    <div className="sx-tablebox overflow-hidden">
       {(search || toolbar) && (
         <div className="flex flex-col md:flex-row md:items-center gap-3 justify-between p-4 border-b border-[var(--line)]">
           {search && (
@@ -204,7 +199,7 @@ export function Heatmap({ items, cols = 6, onClick }) {
   const max = Math.max(...items.map((i) => Math.abs(i.change || 0)), 1);
   const color = (c) => {
     const a = Math.min(1, Math.abs(c || 0) / Math.max(4, max * 0.7));
-    return c >= 0 ? `rgba(22,199,132,${0.16 + a * 0.6})` : `rgba(240,74,90,${0.16 + a * 0.6})`;
+    return c >= 0 ? `rgba(16,185,129,${0.14 + a * 0.6})` : `rgba(239,68,68,${0.12 + a * 0.55})`;
   };
   return (
     <div className="sx-heat" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${cols > 6 ? 92 : 110}px, 1fr))` }}>
@@ -223,7 +218,7 @@ export function Logo({ src, label, size = 28 }) {
   const [bad, setBad] = useState(!src);
   useEffect(() => setBad(!src), [src]);
   if (bad) {
-    return <span style={{ width: size, height: size, fontSize: size * 0.34 }} className="rounded-full shrink-0 grid place-items-center font-semibold bg-[rgba(255,107,44,.1)] text-[var(--accent-2)] border border-[rgba(255,107,44,.25)]">{String(label || '?').replace(/[^A-Z0-9]/gi, '').slice(0, 3).toUpperCase()}</span>;
+    return <span style={{ width: size, height: size, fontSize: size * 0.34 }} className="rounded-full shrink-0 grid place-items-center font-semibold bg-[rgba(16,185,129,.12)] text-[var(--accent-2)]">{String(label || '?').replace(/[^A-Z0-9]/gi, '').slice(0, 3).toUpperCase()}</span>;
   }
-  return <img src={src} alt="" width={size} height={size} loading="lazy" onError={() => setBad(true)} className="rounded-full shrink-0 bg-white/[.04] object-contain" style={{ width: size, height: size }} />;
+  return <img src={src} alt="" width={size} height={size} loading="lazy" onError={() => setBad(true)} className="rounded-full shrink-0 bg-black/[.04] object-contain" style={{ width: size, height: size }} />;
 }
