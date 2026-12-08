@@ -1,10 +1,10 @@
 // Public blog (/blog and /blog/:slug). Same look as the landing page: Geist type,
-// near-black stage with a warm glow, the landing nav and footer. Articles and
+// near-black stage with a warm glow, the public site header and footer. Articles and
 // categories come from the admin panel.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Clock, Menu, X } from 'lucide-react';
-import { BrandLogo } from '../lib/useBrand';
+import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
+import { SiteHeader, SiteFooter, useFonts } from '../site/chrome';
 import { API_BASE_URL, STATIC_BASE_URL } from '../api/config';
 import { renderMarkdown } from '../lib/markdown';
 import './landing.css';
@@ -14,82 +14,17 @@ export const fileUrl = (p) => (p ? (/^https?:/.test(p) ? p : `${STATIC_BASE_URL}
 const day = (d) => (d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 export const getJSON = (path) => fetch(`${API_BASE_URL}${path}`).then(async (r) => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || 'Not found'); return j.data; });
 
-function useGeist() {
-  useEffect(() => {
-    const l = document.createElement('link');
-    l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap';
-    document.head.appendChild(l);
-    return () => l.remove();
-  }, []);
-}
-
-function useBrand() {
-  const [brand, setBrand] = useState('');
-  useEffect(() => { getJSON('/public/settings').then((d) => setBrand(d?.settings?.websiteName || d?.websiteName || '')).catch(() => {}); }, []);
-  return brand;
-}
-
+/** Blog and Help pages use the public site's header and footer; the page bodies keep their own styles. */
 export function Shell({ children }) {
-  useGeist();
-  const brand = useBrand();
-  const [menu, setMenu] = useState(false);
-  const year = new Date().getFullYear();
+  useFonts();
   const { pathname } = useLocation();
-  useEffect(() => { setMenu(false); window.scrollTo(0, 0); }, [pathname]);
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   return (
-    <div className="ld bl">
+    <div className="sx ld bl">
       <div className="bl-glow" aria-hidden="true" />
-      <header className="ld-nav is-solid">
-        <div className="max-w-[1320px] mx-auto flex items-center justify-between h-16 md:h-[68px] px-5 md:px-8">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <BrandLogo className="w-8 h-8" />
-          </Link>
-          <nav className="hidden lg:flex items-center gap-1">
-            <Link to="/" className="ld-navlink">Home</Link>
-            <Link to="/blog" className={`ld-navlink ${pathname.startsWith('/blog') ? 'is-on' : ''}`}>Blog</Link>
-            <Link to="/help" className={`ld-navlink ${pathname.startsWith('/help') ? 'is-on' : ''}`}>Help Center</Link>
-          </nav>
-          <div className="flex items-center gap-2">
-            <Link to="/auth" className="ld-btn ld-btn-ghost !h-10 !px-3 sm:!px-5 !text-[14px]">Log in</Link>
-            <Link to="/signup" className="ld-btn ld-btn-light !h-10 !px-5 !text-[14px]">Get started</Link>
-            <button type="button" className="ld-burger inline-flex lg:hidden" onClick={() => setMenu((v) => !v)} aria-label={menu ? 'Close menu' : 'Open menu'}>
-              {menu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-        </div>
-      </header>
-      <div className={`ld-sheet ${menu ? 'is-open' : ''}`} aria-hidden={!menu}>
-        <div className="px-6 pt-32 pb-10 h-full overflow-y-auto flex flex-col">
-          <Link to="/" className="ld-sheet-link">Home</Link>
-          <Link to="/blog" className="ld-sheet-link">Blog</Link>
-          <Link to="/help" className="ld-sheet-link">Help Center</Link>
-          <div className="mt-auto pt-10 grid grid-cols-2 gap-3">
-            <Link to="/auth" className="ld-btn ld-btn-glass">Log in</Link>
-            <Link to="/signup" className="ld-btn ld-btn-light">Get started</Link>
-          </div>
-        </div>
-      </div>
-
+      <SiteHeader tape={false} transparent={false} />
       <main className="relative z-[2] pt-28 md:pt-36 pb-20 min-h-screen">{children}</main>
-
-      <footer className="ld-footer relative z-[2] px-5 md:px-8 pt-10 pb-8">
-        <div className="max-w-[1320px] mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <Link to="/" className="flex items-center gap-2.5">
-            <BrandLogo className="w-7 h-7" />
-          </Link>
-          <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-[#a1a1aa]">
-            <Link to="/" className="hover:text-white">Home</Link>
-            <Link to="/blog" className="hover:text-white">Blog</Link>
-            <Link to="/help" className="hover:text-white">Help Center</Link>
-            <Link to="/auth" className="hover:text-white">Log in</Link>
-            <Link to="/signup" className="hover:text-white">Open an account</Link>
-          </nav>
-        </div>
-        <div className="max-w-[1320px] mx-auto mt-8 pt-6 border-t border-white/5 text-[12px] text-[#71717a]">
-          <p>© {year}{brand ? ` ${brand}` : ''}. All rights reserved.</p>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

@@ -65,6 +65,7 @@ function StatsTab({ data }) {
           <StatTile label="Last 7 days" value={pct(s.weeklyReturn)} tone={toneOf(s.weeklyReturn)} />
           <StatTile label="Last 24 hours" value={pct(s.dailyReturn)} tone={toneOf(s.dailyReturn)} />
           <StatTile label="Win rate" value={`${s.winRate}%`} hint={`${s.wins} won · ${s.losses} lost`} />
+          <StatTile label="Profit share" value={`${s.commissionRate}%`} hint="Of profit on winning trades only" />
           <StatTile label="Max drawdown" value={`${s.maxDrawdown}%`} tone="text-red-300" hint="Biggest drop from a peak" />
           <StatTile label="Profit factor" value={s.profitFactor === null ? 'No losses' : formatNumber(s.profitFactor)} hint="Gains ÷ losses" />
           <StatTile label="Total trades" value={s.totalTrades} hint={`${s.openTrades} open now`} />
@@ -122,7 +123,6 @@ function StatsTab({ data }) {
           <StatTile label="Followers" value={compact(s.followers)} />
           <StatTile label="Copiers" value={s.copiers} />
           <StatTile label="Minimum to copy" value={formatMoney(t.minCopyAmount, data.currency)} />
-          <StatTile label="Fee on profit" value={`${s.commissionRate}%`} />
           <StatTile label="Trading since" value={formatDate(s.firstTradeAt || t.joinedDate)} />
           <StatTile label="Last trade" value={formatDate(s.lastTradeAt)} />
           <StatTile label="Style" value={(t.tradingStyle || []).join(', ') || '—'} />
@@ -217,7 +217,7 @@ export default function TraderProfile() {
           {t.myCopy
             ? <Button variant="secondary" onClick={() => navigate('/copy-positions')}>You're copying · manage</Button>
             : <Button disabled={!t.acceptingCopiers} onClick={() => setCopyOpen(true)}>{t.acceptingCopiers ? 'Copy' : 'Not accepting copiers'}</Button>}
-          <span className="text-sm text-neutral-400 sm:ml-auto">Minimum to copy <span className="font-semibold text-white">{formatMoney(t.minCopyAmount, data.currency)}</span> · {t.commissionRate}% fee on profit</span>
+          <span className="text-sm text-neutral-400 sm:ml-auto">Minimum to copy <span className="font-semibold text-white">{formatMoney(t.minCopyAmount, data.currency)}</span> · {t.commissionRate}% profit share</span>
         </div>
       </Panel>
 

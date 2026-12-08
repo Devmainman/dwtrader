@@ -87,6 +87,9 @@ const PaymentSystemSignal = lazy(() => import("./components/subscribe/PaymentSys
 const LoginPage = lazy(() => import("./desktopcomponents/authpages/loginpage/LoginScreen"));
 const ForgotPasswordPage = lazy(() => import("./desktopcomponents/authpages/loginpage/ForgotPassword"));
 const Landing = lazy(() => import("./landing/Landing"));
+const PublicSite = lazy(() => import("./site/PublicSite"));
+// Public website pages (markets, products, company, legal): open to everyone, signed in or not.
+const isPublicSitePath = (p) => p.startsWith("/explore") || p.startsWith("/legal") || ["/about", "/contact", "/refer"].includes(p.replace(/\/$/, ""));
 const BlogIndex = lazy(() => import("./landing/Blog").then((m) => ({ default: m.BlogIndex })));
 const BlogPostPage = lazy(() => import("./landing/Blog").then((m) => ({ default: m.BlogPostPage })));
 const HelpIndex = lazy(() => import("./landing/Help").then((m) => ({ default: m.HelpIndex })));
@@ -226,7 +229,7 @@ useEffect(() => {
   const isWelcomeRoute = location.pathname === '/welcome';
   // Light mode is for the signed-in app; public pages (landing, blog, help, sign-in) stay dark.
   const publicPage = !token || isAuthRoute || ['/', '/landing'].includes(location.pathname)
-    || location.pathname.startsWith('/blog') || location.pathname.startsWith('/help');
+    || location.pathname.startsWith('/blog') || location.pathname.startsWith('/help') || isPublicSitePath(location.pathname);
   useEffect(() => { paintMode(getMode(), { force: publicPage }); }, [publicPage]);
 
   // 1. Global loading first
@@ -241,6 +244,8 @@ useEffect(() => {
   if (location.pathname === '/' || location.pathname === '/landing') {
     return <Landing />;
   }
+  // Public website pages (markets, products, company, legal).
+  if (isPublicSitePath(location.pathname)) return <PublicSite />;
   // Public blog (no login needed), styled like the landing page.
   if (location.pathname === '/blog' || location.pathname === '/blog/') return <BlogIndex />;
   if (location.pathname.startsWith('/blog/')) {

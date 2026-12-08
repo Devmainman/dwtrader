@@ -72,7 +72,7 @@ export default function CopyModal({ trader, currency, balance, onClose, onCopied
       </label>
       <div className="rounded-lg bg-neutral-900 p-3 text-xs text-neutral-400 space-y-1">
         <p className="flex gap-1.5"><Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />Each trade uses a share of your copy's funds, the same share the trader commits.</p>
-        <p>{trader.username} takes {trader.commissionRate}% of profit on winning trades only. You can pause, add funds or stop at any time; stopping closes open positions at the current price.</p>
+        <p>Profit share: {trader.username} takes {trader.commissionRate}% of profit on winning trades only. You can pause, add funds or stop at any time; stopping closes open positions at the current price.</p>
         <p>Past performance does not guarantee future results. You can lose money.</p>
       </div>
     </Modal>

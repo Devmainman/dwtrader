@@ -390,7 +390,7 @@ export function ActionBar() {
   const { data } = useWallets();
   const [more, setMore] = useState(false);
   const items = [
-    { label: 'Deposit', icon: 'deposit', to: '/deposite', primary: true },
+    { label: 'Deposit', icon: 'deposit', to: '/deposite' },
     ...(data?.convertEnabled !== false ? [{ label: 'Convert', icon: 'convert', to: '/convert' }] : []),
     { label: 'Withdraw', icon: 'withdraw', to: '/withdraw' },
     { label: 'Trade', icon: 'candles', to: '/trademain' },

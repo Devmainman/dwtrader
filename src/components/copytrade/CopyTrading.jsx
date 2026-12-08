@@ -44,9 +44,9 @@ function TraderCard({ t, currency, onOpen, onCopy, onManage, onFollowChange }) {
           </div>
           <div className="w-32"><Sparkline values={t.performance.sparkline} height={44} /></div>
         </div>
-        <div className="grid grid-cols-3 gap-2 mt-3">
-          {[['Win rate', `${t.performance.winRate}%`], ['Drawdown', `${t.performance.maxDrawdown}%`], ['Trades', t.performance.totalTrades]].map(([k, v]) => (
-            <div key={k} className="rounded-xl bg-white/[.03] border border-white/[.06] px-2.5 py-2"><p className="text-[10px] text-neutral-500">{k}</p><p className="text-[13px] font-semibold tabular-nums">{v}</p></div>
+        <div className="grid grid-cols-4 gap-2 mt-3">
+          {[['Win rate', `${t.performance.winRate}%`], ['Profit share', `${t.commissionRate ?? 0}%`], ['Drawdown', `${t.performance.maxDrawdown}%`], ['Trades', t.performance.totalTrades]].map(([k, v]) => (
+            <div key={k} className="rounded-xl bg-white/[.03] border border-white/[.06] px-2 py-2 min-w-0"><p className="text-[10px] text-neutral-500 truncate">{k}</p><p className="text-[13px] font-semibold tabular-nums truncate">{v}</p></div>
           ))}
         </div>
       </button>
