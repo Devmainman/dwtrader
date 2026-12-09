@@ -5,7 +5,7 @@
 // Figures are live (Binance and the platform's public endpoints). Claims only describe what the
 // platform offers: leverage up to 20x, take-profit / stop-loss, copy trading, currency switching.
 // The previous dark landing page is archived in ProjectCart/unusedlanding.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ChevronDown, SlidersHorizontal, Copy, TrendingUp, ShieldCheck, Zap, MessageCircle, ArrowLeftRight, Globe, Star,
@@ -13,7 +13,7 @@ import {
   Crosshair, PenLine, AlignJustify, Spline, Ruler, Type, Apple
 } from 'lucide-react';
 import useBrand, { BrandLogo } from '../lib/useBrand';
-import { LightHeader, LightFooter, useLightFonts, useLightDocument } from '../site/lightChrome';
+import { LightHeader, LightFooter, Dash, useLightFonts, useLightDocument } from '../site/lightChrome';
 import {
   useCryptoTickers, usePoll, loadLandingMarkets, loadKlines, loadTraders, loadStocks, loadTestimonials, coinIcon, fmtPrice
 } from '../site/data';
@@ -170,12 +170,23 @@ const HERO_PHONE_IMG = `${NV_MEDIA}/imgs/mobile.png`;
 /* ============================== shared bits ============================== */
 
 /** Deterministic floating dots behind a section heading. */
-function Dots({ n = 46, seed = 7 }) {
-  const dots = useMemo(() => {
-    let s = seed; const rnd = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-    return Array.from({ length: n }, () => ({ left: `${8 + rnd() * 84}%`, top: `${rnd() * 92}%`, delay: `${(-rnd() * 7).toFixed(2)}s`, dur: `${(5 + rnd() * 5).toFixed(2)}s` }));
-  }, [n, seed]);
-  return <div className="nv-dots" aria-hidden="true">{dots.map((d, i) => <i key={i} style={{ left: d.left, top: d.top, animationDelay: d.delay, animationDuration: d.dur }} />)}</div>;
+/* Drifting star field from the client's site (ten layers of dots rising slowly). */
+function Stars() {
+  return <div className="nv-stars" aria-hidden="true"><div className="nv-stars-in">{Array.from({ length: 10 }, (_, i) => <div key={i} className={i === 0 ? 'ov' : undefined} />)}</div></div>;
+}
+
+/* Label pill with the slowly turning dashed outline. */
+function Pill({ children, className = '', ...rest }) {
+  const id = useId().replace(/:/g, '');
+  return (
+    <span className={`nv-pill ${className}`} {...rest}>
+      <svg className="nv-pill-stroke" aria-hidden="true" focusable="false">
+        <defs><linearGradient id={id} x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="rgba(125, 102, 255, 0.192)" /><stop offset="100%" stopColor="rgba(168, 153, 255, 0.28)" /></linearGradient></defs>
+        <rect x="0.5" y="0.5" rx="13" stroke={`url(#${id})`} />
+      </svg>
+      {children}
+    </span>
+  );
 }
 
 const FEATURES = [
@@ -250,25 +261,111 @@ function TraderCard({ t, currency }) {
 
 /* ============================== trading tools ============================== */
 
-const cellColor = (c) => (c >= 1 ? '#3fd18f' : c > 0 ? '#6b5d4b' : c > -1 ? '#a8343f' : '#5a2735');
+/* Bar colours by 24h move, same palette as the client's site. */
+const BAR = {
+  up: ['#46DFA5', '#2EB37A', '#46DFA540'],
+  flat: ['#74645D', '#5A5046', '#74645D40'],
+  down: ['#B44A4E', '#8F3839', '#B44A4E40'],
+  deep: ['#884253', '#5C2E39', '#FC89C430']
+};
+const barKind = (c) => (c >= 1 ? 'up' : c >= 0 ? 'flat' : c > -1 ? 'down' : 'deep');
+const TRADE_STREAM = 'wss://data-stream.binance.vision/ws/btcusdt@aggTrade';
+
+/* Live BTC trade feed: trades in the last second, buys and sells in the last minute, last price. */
+function useLiveTrades() {
+  const [s, setS] = useState(null);
+  useEffect(() => {
+    let ws, retry, alive = true;
+    const hits = [];
+    let price = null;
+    const connect = () => {
+      ws = new WebSocket(TRADE_STREAM);
+      ws.onmessage = (e) => {
+        const d = JSON.parse(e.data);
+        hits.push([Date.now(), d.m]);
+        price = Number(d.p);
+      };
+      ws.onclose = () => { if (alive) retry = setTimeout(connect, 3000); };
+    };
+    connect();
+    const tick = setInterval(() => {
+      const now = Date.now();
+      while (hits.length && hits[0][0] < now - 60000) hits.shift();
+      if (!hits.length && price == null) return;
+      let perSec = 0, buys = 0;
+      for (const [t, sell] of hits) { if (t >= now - 1000) perSec++; if (!sell) buys++; }
+      setS({ perSec, buys, sells: hits.length - buys, price });
+    }, 500);
+    return () => { alive = false; clearTimeout(retry); clearInterval(tick); ws && ws.close(); };
+  }, []);
+  return s;
+}
 
 function SpeedLcd({ top, btc }) {
+  const live = useLiveTrades();
   const sorted = [...top].sort((a, b) => b.change - a.change);
   const up = top.filter((r) => r.change > 0).length;
-  const tps = btc?.trades ? Math.round(btc.trades / 86400) : null;
   const strength = top.length ? Math.round((up / top.length) * 4) : 0;
+  const fallback = btc?.trades ? Math.round(btc.trades / 86400) : null;
+  const price = live?.price ?? btc?.price;
   return (
     <div className="nv-dark nv-lcd" aria-label="Live market display">
-      <div className="nv-lcd-meter">{Array.from({ length: 20 }).map((_, i) => <i key={i} style={{ background: sorted[i] ? cellColor(sorted[i].change) : '#2a2a2e' }} title={sorted[i] ? `${sorted[i].base} ${pct(sorted[i].change)}` : ''} />)}</div>
-      <div className="nv-lcd-axis">{[1, 2, 3, 4, 5].map((n) => <span key={n}>{n}</span>)}</div>
-      <div className="nv-lcd-mid">
-        <span className="nv-lcd-num">{tps ?? '--'}<small>T/S</small></span>
-        <div className="nv-lcd-pair"><span>UP<b>{up}</b></span><span>DOWN<b>{top.length - up}</b></span></div>
+      <div className="nv-lcd-overlay" />
+      <div className="nv-lcd-meter">
+        {Array.from({ length: 20 }).map((_, i) => {
+          const r = sorted[i];
+          const [a, b, sh] = r ? BAR[barKind(r.change)] : ['#2a2a2e', '#222226', 'transparent'];
+          return <i key={i} className={i >= 17 ? 'blink' : ''} style={{ background: `linear-gradient(180deg, ${a} 0%, ${b} 100%)`, boxShadow: `0 1px 3px 0 ${sh}` }} title={r ? `${r.base} ${pct(r.change)}` : ''} />;
+        })}
       </div>
-      <p className="nv-lcd-line">BTC {btc ? `${btc.change >= 0 ? '+' : '-'}${Math.abs(btc.change).toFixed(2)}` : '--'}</p>
+      <div className="nv-lcd-axis"><span className="nv-lcd-rule" />{[1, 2, 3, 4, 5].map((n) => <span key={n} className="nv-lcd-key">{n}</span>)}</div>
+      <div className="nv-lcd-mid">
+        <span className="nv-lcd-num">{live ? live.perSec : fallback ?? '--'}<small>T/S</small></span>
+        <div className="nv-lcd-pair"><span>BUYS<b>{live ? live.buys : up}</b></span><span>SELLS<b>{live ? live.sells : top.length - up}</b></span></div>
+      </div>
+      <div className="nv-lcd-rule2" />
+      <p className="nv-lcd-line">BTC: {price ? Number(price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '--'}</p>
       <div className="nv-lcd-foot">
-        <span>{top.length} TOP COINS</span>
-        <span className="nv-lcd-str">STRENGTH {Array.from({ length: 4 }).map((_, i) => <i key={i} className={i < strength ? 'on' : ''} />)}</span>
+        <span className="nv-lcd-act"><i>{top.length}</i>TOP COINS</span>
+        <span className="nv-lcd-str">STRENGTH <span>{Array.from({ length: 4 }).map((_, i) => <i key={i} className={i < strength ? 'on' : ''} />)}</span></span>
+      </div>
+    </div>
+  );
+}
+
+/* Sliding market logos with the spinning orb, as on the client's site. */
+const SYMS = [
+  ['apple', '#6c6a82'], ['adobe', '#fa0f00'], ['btc', '#F7931A'], ['eth', '#906ee0'], ['eur', '#0c6cf2'],
+  ['nflx', '#e50914'], ['usd', '#0c6cf2'], ['usdt', '#50af95'], ['zar', '#0c6cf2']
+];
+const symSrc = (n) => `/nv/sym/${n}.svg`;
+function ToolsOrb() {
+  const [start, setStart] = useState(0);
+  const [moving, setMoving] = useState(false);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let done;
+    const t = setInterval(() => {
+      setMoving(true);
+      done = setTimeout(() => { setStart((x) => (x + 1) % SYMS.length); setMoving(false); }, 620);
+    }, 3000);
+    return () => { clearInterval(t); clearTimeout(done); };
+  }, []);
+  const items = Array.from({ length: 7 }, (_, i) => SYMS[(start + i) % SYMS.length]);
+  const mid = moving ? 4 : 3;
+  const [orbName, orbColor] = items[mid];
+  return (
+    <div className="nv-tools-ill" aria-hidden="true">
+      <div className="nv-sym-box">
+        <div className={`nv-sym-list${moving ? ' moving' : ''}`}>
+          {items.map(([n], i) => <span key={n} className={`nv-sym${i === mid ? ' mid' : ''}`}><img src={symSrc(n)} alt="" /></span>)}
+        </div>
+      </div>
+      <div className="nv-orb-wrap">
+        <div className="nv-orb-ov" />
+        <img className="nv-orb-img" src="/nv/orb.webp" alt="" />
+        <div className="nv-orb-icon"><img key={orbName} src={symSrc(orbName)} alt="" /></div>
+        <svg className="nv-orb-shadow" viewBox="0 0 97 95" style={{ color: orbColor }}><path fill="currentColor" d="M94.519 55.273c-4.022 25.837-28.8 43.086-54.426 37.888l-1.879-.38C12.89 87.642-3.736 63.27.724 37.816l.796-4.544.76-3.258C7.52 7.59 31.16-5.342 52.948 2.117a37.5 37.5 0 0 0 9.37 1.917C85.39 5.727 101.37 27.804 95.77 50.253z" /></svg>
       </div>
     </div>
   );
@@ -347,7 +444,7 @@ export default function Landing() {
       <main>
         {/* ---------------- hero ---------------- */}
         <section className="nv-hero nv-wrap">
-          {name && <span className="nv-pill notranslate" translate="no">{name}</span>}
+          {name && <Pill className="notranslate" translate="no">{name}</Pill>}
           <h1 className="nv-h1">Your assets.<br /> Your rules.<br /> Your future.</h1>
           <p className="nv-sub">Make informed decisions.<br />Track the market and your portfolio at a glance</p>
           <Link to="/signup" className="nv-btn nv-btn-green">Get started</Link>
@@ -359,8 +456,9 @@ export default function Landing() {
         {/* ---------------- six features ---------------- */}
         <section className="nv-wrap">
           <div className="nv-feats">
+            <Dash side="l" />
             {FEATURES.map(([Icon, title, text]) => (
-              <article key={title} className="nv-feat"><h3><Icon strokeWidth={1.8} />{title}</h3><p>{text}</p></article>
+              <article key={title} className="nv-feat"><Dash side="r" /><Dash side="b" /><h3><Icon strokeWidth={1.8} />{title}</h3><p>{text}</p></article>
             ))}
           </div>
         </section>
@@ -368,20 +466,23 @@ export default function Landing() {
         {/* ---------------- why choose us ---------------- */}
         <section className="nv-sec">
           <div className="nv-sec-glow">
-            <Dots seed={11} />
+            <Dash side="t" className="nv-topline" />
+            <Stars />
             <div className="nv-center nv-inner">
-              <span className="nv-pill">Why choose us?</span>
+              <Pill>Why choose us?</Pill>
               <h2 className="nv-h2">Everything you need to trade, in one place</h2>
               <p className="nv-lead">Manage assets, place trades, track progress, and move funds seamlessly across markets, accounts, and devices.</p>
             </div>
           </div>
           <div className="nv-inner">
             <div className="nv-cols">
+              <Dash side="t" /><Dash side="b" /><Dash side="l" className="nv-cols-mid" />
               <div className="nv-col">
                 <div className="nv-col-t"><h3>Unified asset management</h3><p>Manage multiple assets and accounts from a single interface.</p></div>
                 <MarketsCard rows={marketRows} />
               </div>
               <div className="nv-col">
+                <Dash side="b" className="nv-col-end" />
                 <div className="nv-col-t"><h3>Copy trading</h3><p>Follow an experienced trader and mirror their positions automatically.</p></div>
                 <TraderCard t={expert} currency={traders.data?.currency} />
               </div>
@@ -395,27 +496,24 @@ export default function Landing() {
         {/* ---------------- trading tools ---------------- */}
         <section className="nv-sec" style={{ paddingTop: 0 }}>
           <div className="nv-sec-glow">
-            <Dots seed={23} />
+            <Dash side="t" className="nv-topline" />
+            <Stars />
             <div className="nv-center nv-inner">
-              <div className="nv-orbit" aria-hidden="true">
-                <span className="nv-orb sm"><img src={coinIcon('XRP')} alt="" /></span>
-                <span className="nv-orb"><img src={coinIcon('SOL')} alt="" /></span>
-                <span className="nv-orb main"><img src={coinIcon('BTC')} alt="" /></span>
-                <span className="nv-orb"><img src={coinIcon('ETH')} alt="" /></span>
-                <span className="nv-orb sm"><img src={coinIcon('BNB')} alt="" /></span>
-              </div>
-              <span className="nv-pill">Trading tools</span>
+              <ToolsOrb />
+              <Pill>Trading tools</Pill>
               <h2 className="nv-h2">Tools that move at market speed</h2>
               <p className="nv-lead">Trade in real time, manage multiple assets, and scale exposure confidently with tools built for fast-moving markets.</p>
             </div>
           </div>
           <div className="nv-inner">
             <div className="nv-cols">
+              <Dash side="t" /><Dash side="b" /><Dash side="l" className="nv-cols-mid" />
               <div className="nv-col">
                 <div className="nv-col-t"><h3>Built for speed</h3><p>Built to keep up with live markets, seamless execution and fast moving signals.</p></div>
                 <SpeedLcd top={top} btc={by.BTC} />
               </div>
               <div className="nv-col">
+                <Dash side="b" className="nv-col-end" />
                 <div className="nv-col-t"><h3>Up to 20x leverage</h3><p>Fine-tune exposure with responsive controls and clear risk boundaries.</p></div>
                 <LeverageCard />
               </div>
@@ -427,9 +525,10 @@ export default function Landing() {
         {quotes.length > 0 && (
           <section className="nv-sec nv-sec-quotes">
             <div className="nv-sec-glow">
-              <Dots seed={37} />
+            <Dash side="t" className="nv-topline" />
+              <Stars />
               <div className="nv-center nv-inner">
-                <span className="nv-pill">Testimonials</span>
+                <Pill>Testimonials</Pill>
                 <h2 className="nv-h2">Traders and investors love {name ? <span className="notranslate" translate="no">{name}</span> : 'us'}</h2>
                 <p className="nv-lead">Discover what people are saying about us.</p>
               </div>
@@ -437,6 +536,7 @@ export default function Landing() {
             <div className="nv-quotes">
               {quotes.slice(0, 6).map((r, i) => (
                 <figure key={`${r.name}-${i}`} className="nv-quote">
+                  <svg className="nv-quote-line" aria-hidden="true" focusable="false"><rect x="0.5" y="0.5" rx="12" /></svg>
                   <blockquote>{r.quote}</blockquote>
                   <figcaption>
                     <span className="nv-quote-av">{r.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</span>

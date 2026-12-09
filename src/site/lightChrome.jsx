@@ -12,6 +12,16 @@ import { useSettings } from './data';
 import './light.css';
 
 /** The client's own fonts (public/fonts/nv, declared in light.css): preload the ones every page shows first. */
+/* Dashed edge line that slowly runs along itself, as on the client's site. side: t | b | l | r */
+export function Dash({ side, className = '' }) {
+  const v = side === 'l' || side === 'r';
+  return (
+    <svg className={`nv-dl ${v ? 'v' : 'h'} ${side} ${className}`} aria-hidden="true" focusable="false">
+      {v ? <line x1="0.5" y1="0" x2="0.5" y2="100%" /> : <line x1="0" y1="0.5" x2="100%" y2="0.5" />}
+    </svg>
+  );
+}
+
 export function useLightFonts() {
   useEffect(() => {
     ['mori-600', 'inter-400', 'inter-500'].forEach((f) => {
@@ -179,6 +189,7 @@ export function LightFooter() {
           </div>
         </div>
         <div className="nv-foot-copy">
+          <Dash side="t" /><Dash side="b" />
           <span>© {new Date().getFullYear()}{name && <> <span className="notranslate" translate="no">{name}</span></>}. All rights reserved</span>
           <Link to="/legal/terms">Terms &amp; Conditions</Link>
           <Link to="/legal/privacy">Privacy Policy</Link>
