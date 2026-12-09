@@ -1,5 +1,5 @@
 /* Public website design system — light, matching the home page (src/site/light.css).
-   Off-white page, black type (Inter; General Sans for headings), one green accent, dark #171717
+   Off-white page, black type (the client's inter; mori for headings), one green accent, dark #171717
    cards on the light page, tables with a dark header row, dashed separators.
    Scoped under .sx; in the components layer so Tailwind utilities still win.
    Cards (.sx-panel-solid, .sx-dark, .sx-chart) switch the colour tokens to their dark values, so
@@ -23,9 +23,9 @@
   --down: #ef4444;
   --radius: 12px;
   --wrap: 1280px;
-  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --display: 'General Sans', 'Inter', system-ui, sans-serif;
-  --mono: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font: 'nv-inter', 'nv-inter-fb', sans-serif;
+  --display: 'nv-mori', 'nv-mori-fb', sans-serif;
+  --mono: 'nv-inter', 'nv-inter-fb', sans-serif;
   position: relative;
   min-height: 100vh;
   background: var(--bg);
@@ -68,9 +68,9 @@
 /* ------------------------------ type ------------------------------ */
 .sx-eyebrow { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 14px; line-height: 20px; font-weight: 400; color: #033d2a; background: rgba(0, 0, 0, .05); outline: 1px dashed rgba(0, 0, 0, .14); outline-offset: -1px; }
 .sx-panel-solid .sx-eyebrow, .sx-dark .sx-eyebrow { color: #a7f3d0; background: rgba(255, 255, 255, .06); outline-color: rgba(255, 255, 255, .16); }
-.sx-h1 { font-family: var(--display); font-weight: 600; letter-spacing: -0.01em; line-height: 1.1; font-size: clamp(40px, 5vw, 60px); }
-.sx-h2 { font-family: var(--display); font-weight: 600; letter-spacing: -0.01em; line-height: 1.08; font-size: clamp(32px, 4vw, 48px); }
-.sx-h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.005em; line-height: 1.2; font-size: clamp(20px, 2vw, 26px); }
+.sx-h1 { font-family: var(--display); font-feature-settings: 'ss02'; font-weight: 600; line-height: 1.1; font-size: clamp(40px, 5vw, 60px); }
+.sx-h2 { font-family: var(--display); font-feature-settings: 'ss02'; font-weight: 600; line-height: 1.08; font-size: clamp(32px, 4vw, 48px); }
+.sx-h3 { font-family: var(--display); font-feature-settings: 'ss02'; font-weight: 600; line-height: 1.2; font-size: clamp(20px, 2vw, 26px); }
 .sx-lead { color: var(--muted); font-size: clamp(15px, 1.2vw, 18px); line-height: 1.55; }
 .sx-mono, .sx-num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .sx-muted { color: var(--muted); }
@@ -176,8 +176,8 @@
 
 /* ------------------------------ prose (text pages) ------------------------------ */
 .sx-prose { color: var(--muted); font-size: 16px; line-height: 1.6; }
-.sx-prose h2 { color: var(--text); font-family: var(--display); font-weight: 600; font-size: 28px; letter-spacing: -0.005em; margin: 44px 0 12px; }
-.sx-prose h3 { color: var(--text); font-family: var(--display); font-size: 20px; font-weight: 600; margin: 30px 0 10px; }
+.sx-prose h2 { color: var(--text); font-family: var(--display); font-feature-settings: 'ss02'; font-weight: 600; font-size: 28px; margin: 44px 0 12px; }
+.sx-prose h3 { color: var(--text); font-family: var(--display); font-feature-settings: 'ss02'; font-size: 20px; font-weight: 600; margin: 30px 0 10px; }
 .sx-prose h4 { color: var(--text); font-size: 17px; font-weight: 600; margin: 24px 0 8px; }
 .sx-prose p { margin: 0 0 16px; }
 .sx-prose ul, .sx-prose ol { margin: 0 0 18px; padding-left: 22px; }
@@ -200,6 +200,6 @@
 }
 
 /* Outside the layer on purpose: the app sets a font on every element (*) without a layer, which would
-   beat anything inside one. Public pages inherit Inter from .sx; headings use General Sans. */
+   beat anything inside one. Public pages inherit inter from .sx; headings use mori. */
 .sx * { font-family: inherit; }
-.sx .sx-h1, .sx .sx-h2, .sx .sx-h3, .sx .sx-prose h2, .sx .sx-prose h3, .sx [class*="family-name:var(--display)"] { font-family: var(--display); }
+.sx .sx-h1, .sx .sx-h2, .sx .sx-h3, .sx .sx-prose h2, .sx .sx-prose h3, .sx [class*="family-name:var(--display)"] { font-family: var(--display); font-feature-settings: 'ss02'; }

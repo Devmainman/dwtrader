@@ -11,16 +11,15 @@ import useBrand, { BrandLogo } from '../lib/useBrand';
 import { useSettings } from './data';
 import './light.css';
 
-/** Inter (text), General Sans (headings) and DSEG (the home page's LCD display). */
+/** The client's own fonts (public/fonts/nv, declared in light.css): preload the ones every page shows first. */
 export function useLightFonts() {
   useEffect(() => {
-    [
-      ['nv-f-inter', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap'],
-      ['nv-f-head', 'https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap'],
-      ['nv-f-lcd', 'https://cdn.jsdelivr.net/npm/dseg@0.46.0/css/dseg.css']
-    ].forEach(([id, href]) => {
+    ['mori-600', 'inter-400', 'inter-500'].forEach((f) => {
+      const id = `nv-pre-${f}`;
       if (document.getElementById(id)) return;
-      const l = document.createElement('link'); l.id = id; l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l);
+      const l = document.createElement('link');
+      Object.assign(l, { id, rel: 'preload', as: 'font', type: 'font/woff2', href: `/fonts/nv/${f}.woff2`, crossOrigin: 'anonymous' });
+      document.head.appendChild(l);
     });
   }, []);
 }
@@ -56,6 +55,30 @@ const menus = (name) => [
   ]]
 ];
 
+// Google Translate (behind the language picker) swaps the page's text nodes for its own. When React later
+// removes or moves one of the originals it throws and the page goes blank; this keeps that harmless
+// (the usual fix, see facebook/react#11538).
+if (typeof Node === 'function' && !Node.prototype.__nvTranslateSafe) {
+  const removeChild = Node.prototype.removeChild;
+  Node.prototype.removeChild = function (child) { return child.parentNode === this ? removeChild.call(this, child) : child; };
+  const insertBefore = Node.prototype.insertBefore;
+  Node.prototype.insertBefore = function (node, ref) { return ref && ref.parentNode !== this ? node : insertBefore.call(this, node, ref); };
+  Node.prototype.__nvTranslateSafe = true;
+}
+
+/** Floating language picker (bottom-left), the same free GTranslate widget the client's site uses. */
+function LanguageSwitcher() {
+  useEffect(() => {
+    window.gtranslateSettings = { default_language: 'en', wrapper_selector: '.gtranslate_wrapper' };
+    const s = document.createElement('script');
+    s.src = 'https://cdn.gtranslate.net/widgets/latest/float.js';
+    s.defer = true;
+    document.body.appendChild(s);
+    return () => s.remove();
+  }, []);
+  return <div className="gtranslate_wrapper" />;
+}
+
 export function LightHeader() {
   const name = useBrand();
   const [open, setOpen] = useState('');
@@ -76,6 +99,7 @@ export function LightHeader() {
 
   return (
     <header className="nv-head">
+      <LanguageSwitcher />
       <div className="nv-wrap nv-head-row">
         <Link to="/" className="nv-logo" aria-label="Home"><BrandLogo className="h-9" /></Link>
         <nav className="nv-nav" aria-label="Main">
@@ -140,22 +164,22 @@ export function LightFooter() {
   const socials = Object.entries(s.socials || {}).filter(([, u]) => u);
   return (
     <footer className="nv-foot">
-      <div className="nv-wrap nv-foot-top">
-        <div>
-          <Link to="/" className="nv-foot-logo" aria-label="Home"><BrandLogo className="h-[34px]" /></Link>
-          {socials.length > 0 && (
-            <div className="nv-foot-socials">{socials.map(([k, url]) => { const Icon = SOCIAL_ICONS[k] || ArrowUpRight; return <a key={k} href={url} target="_blank" rel="noreferrer" aria-label={k}><Icon /></a>; })}</div>
-          )}
+      <div className="nv-foot-in">
+        <div className="nv-foot-top">
+          <div>
+            <Link to="/" className="nv-foot-logo" aria-label="Home"><BrandLogo className="h-[32px]" /></Link>
+            {socials.length > 0 && (
+              <div className="nv-foot-socials">{socials.map(([k, url]) => { const Icon = SOCIAL_ICONS[k] || ArrowUpRight; return <a key={k} href={url} target="_blank" rel="noreferrer" aria-label={k}><Icon /></a>; })}</div>
+            )}
+          </div>
+          <div className="nv-foot-cols">
+            {FOOT.map(([h, links]) => (
+              <div key={h}><h4>{h}</h4><ul>{links.map(([t, to]) => <li key={to}><Link to={to}>{t}</Link></li>)}</ul></div>
+            ))}
+          </div>
         </div>
-        <div className="nv-foot-cols">
-          {FOOT.map(([h, links]) => (
-            <div key={h}><h4>{h}</h4><ul>{links.map(([t, to]) => <li key={to}><Link to={to}>{t}</Link></li>)}</ul></div>
-          ))}
-        </div>
-      </div>
-      <div className="nv-wrap" style={{ maxWidth: 1240 }}>
         <div className="nv-foot-copy">
-          <span>© {new Date().getFullYear()}{name ? ` ${name}` : ''}. All rights reserved</span>
+          <span>© {new Date().getFullYear()}{name && <> <span className="notranslate" translate="no">{name}</span></>}. All rights reserved</span>
           <Link to="/legal/terms">Terms &amp; Conditions</Link>
           <Link to="/legal/privacy">Privacy Policy</Link>
         </div>

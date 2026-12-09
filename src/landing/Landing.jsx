@@ -162,39 +162,10 @@ function Dashboard({ by, stocks, top }) {
   );
 }
 
-/** Phone hero art: a honeycomb of hexagons with live-market coins in the middle. */
-const HEX_COINS = { '0,-1': 'ETH', '1,-1': 'BTC', '-1,0': 'BNB', '0,0': 'SOL', '1,0': 'XRP', '0,1': 'ADA' };
-const HEX_TINT = { BTC: '#f7931a', ETH: '#627eea', BNB: '#f3ba2f', SOL: '#14f195', XRP: '#23292f', ADA: '#0033ad' };
-const HEX_R = 30;
-const HEX_W = Math.sqrt(3) * HEX_R;
-const hexPoints = (rr) => Array.from({ length: 6 }, (_, i) => { const a = (Math.PI / 3) * i - Math.PI / 2; return `${(rr * Math.cos(a)).toFixed(1)},${(rr * Math.sin(a)).toFixed(1)}`; }).join(' ');
-const HEX_CELLS = (() => {
-  const cells = [];
-  for (let r = -2; r <= 2; r += 1) for (let q = -2; q <= 2; q += 1) if (Math.abs(q + r) <= 2) cells.push({ q, r, coin: HEX_COINS[`${q},${r}`], x: HEX_W * (q + r / 2), y: 1.5 * HEX_R * r });
-  return cells.sort((a, b) => a.y - b.y || a.x - b.x);
-})();
-function HexCluster() {
-  const face = hexPoints(HEX_R - 2);
-  return (
-    <svg className="nv-hex" viewBox="-170 -140 340 290" aria-hidden="true">
-      <defs>
-        <linearGradient id="nvHexGrey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4f4f5" /><stop offset="1" stopColor="#c4c4c8" /></linearGradient>
-        <linearGradient id="nvHexSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#a1a1aa" /><stop offset="1" stopColor="#71717a" /></linearGradient>
-        {Object.entries(HEX_TINT).map(([k, c]) => (
-          <linearGradient key={k} id={`nvHex${k}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".9" /><stop offset=".25" stopColor={c} stopOpacity=".55" /><stop offset="1" stopColor={c} /></linearGradient>
-        ))}
-      </defs>
-      {HEX_CELLS.map(({ q, r, x, y, coin }) => (
-        <g key={`${q},${r}`} transform={`translate(${x.toFixed(1)} ${(y + (coin ? -16 : 0)).toFixed(1)})`}>
-          <g transform={`translate(0 ${coin ? 22 : 9})`}><polygon points={face} fill={coin ? HEX_TINT[coin] : 'url(#nvHexSide)'} opacity={coin ? 0.55 : 1} /></g>
-          {coin && <rect x={-HEX_W / 2 + 2} y={0} width={HEX_W - 4} height={22} fill={HEX_TINT[coin]} opacity=".35" />}
-          <polygon points={face} fill={coin ? `url(#nvHex${coin})` : 'url(#nvHexGrey)'} stroke="rgba(255,255,255,.8)" strokeWidth="1" />
-          {coin && <image href={coinIcon(coin)} x="-12" y="-12" width="24" height="24" />}
-        </g>
-      ))}
-    </svg>
-  );
-}
+/** The client's own hero media, served from their site (novelut.com). */
+const NV_MEDIA = 'https://novelut.com/assets';
+const HERO_VIDEO = `${NV_MEDIA}/video/bg-video.mp4`;
+const HERO_PHONE_IMG = `${NV_MEDIA}/imgs/mobile.png`;
 
 /* ============================== shared bits ============================== */
 
@@ -255,7 +226,7 @@ function TraderCard({ t, currency }) {
       <div className="nv-trader-h">
         <span className="nv-trader-av">{t.avatar ? <img src={fileUrl(t.avatar)} alt="" /> : name.slice(0, 2).toUpperCase()}</span>
         <div className="min-w-0">
-          <b>{name}{t.badge && t.badge !== 'none' && <BadgeCheck />}</b>
+          <b className="notranslate" translate="no">{name}{t.badge && t.badge !== 'none' && <BadgeCheck />}</b>
           <small>@{t.username}</small>
           <div className="nv-trader-meta">{t.country && <span>{t.country}</span>}<span className="capitalize"><strong>{[...(t.markets || []), ...(t.styles || [])].slice(0, 3).join(' · ')}</strong></span></div>
         </div>
@@ -306,7 +277,7 @@ function SpeedLcd({ top, btc }) {
 const MAX_LEV = 20;
 const LEV_MARKS = [2, 5, 10, 15, 20];
 const LEV_TICKS = 61;
-function LeverageCard({ btc }) {
+function LeverageCard() {
   const [amount, setAmount] = useState('1000');
   const [lev, setLev] = useState(8);
   const amt = Math.max(0, Number(amount) || 0);
@@ -317,7 +288,6 @@ function LeverageCard({ btc }) {
       <div className="nv-lev-k">Trade amount<span className="nv-lev-toggle"><span className="on">$</span><span>%</span></span></div>
       <label className="nv-lev-in"><span>$</span><input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, '').slice(0, 9))} aria-label="Trade amount in US dollars" /></label>
       <p className="nv-lev-kv"><span>Trade value</span><b>{usd(value)} USD</b></p>
-      <p className="nv-lev-kv"><span>Position size</span><b>{btc?.price ? `${(value / btc.price).toFixed(5)} BTC` : '—'}</b></p>
       <p className="nv-lev-kv"><span>Closes automatically after a move of</span><b>{(100 / lev).toFixed(2)}%</b></p>
       <p className="nv-lev-k" style={{ marginTop: 24 }}>Leverage</p>
       <div className="nv-lev-row">
@@ -370,15 +340,19 @@ export default function Landing() {
     <div className="nv">
       <LightHeader />
 
+      <video className="nv-bgvideo" autoPlay muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}>
+        <source src={HERO_VIDEO} type="video/mp4" />
+      </video>
+
       <main>
         {/* ---------------- hero ---------------- */}
         <section className="nv-hero nv-wrap">
-          {name && <span className="nv-pill">{name}</span>}
+          {name && <span className="nv-pill notranslate" translate="no">{name}</span>}
           <h1 className="nv-h1">Your assets.<br /> Your rules.<br /> Your future.</h1>
           <p className="nv-sub">Make informed decisions.<br />Track the market and your portfolio at a glance</p>
           <Link to="/signup" className="nv-btn nv-btn-green">Get started</Link>
           <Dashboard by={by} stocks={stockRows} top={top} />
-          <HexCluster />
+          <img className="nv-hero-phone" src={HERO_PHONE_IMG} alt="" width="1242" height="782" />
           <h2 className="nv-h2 nv-hex-title">Revolutionizing your digital trading experience</h2>
         </section>
 
@@ -404,13 +378,11 @@ export default function Landing() {
           <div className="nv-inner">
             <div className="nv-cols">
               <div className="nv-col">
-                <h3>Unified asset management</h3>
-                <p>Manage multiple assets and accounts from a single interface.</p>
+                <div className="nv-col-t"><h3>Unified asset management</h3><p>Manage multiple assets and accounts from a single interface.</p></div>
                 <MarketsCard rows={marketRows} />
               </div>
               <div className="nv-col">
-                <h3>Copy trading</h3>
-                <p>Follow an experienced trader and mirror their positions automatically.</p>
+                <div className="nv-col-t"><h3>Copy trading</h3><p>Follow an experienced trader and mirror their positions automatically.</p></div>
                 <TraderCard t={expert} currency={traders.data?.currency} />
               </div>
             </div>
@@ -440,14 +412,12 @@ export default function Landing() {
           <div className="nv-inner">
             <div className="nv-cols">
               <div className="nv-col">
-                <h3>Built for speed</h3>
-                <p>Built to keep up with live markets, seamless execution and fast-moving prices.</p>
+                <div className="nv-col-t"><h3>Built for speed</h3><p>Built to keep up with live markets, seamless execution and fast moving signals.</p></div>
                 <SpeedLcd top={top} btc={by.BTC} />
               </div>
               <div className="nv-col">
-                <h3>Up to 20x leverage</h3>
-                <p>Fine-tune exposure with responsive controls and clear risk boundaries.</p>
-                <LeverageCard btc={by.BTC} />
+                <div className="nv-col-t"><h3>Up to 20x leverage</h3><p>Fine-tune exposure with responsive controls and clear risk boundaries.</p></div>
+                <LeverageCard />
               </div>
             </div>
           </div>
@@ -455,19 +425,18 @@ export default function Landing() {
 
         {/* ---------------- testimonials (only ones the admin added) ---------------- */}
         {quotes.length > 0 && (
-          <section className="nv-sec">
+          <section className="nv-sec nv-sec-quotes">
             <div className="nv-sec-glow">
               <Dots seed={37} />
               <div className="nv-center nv-inner">
                 <span className="nv-pill">Testimonials</span>
-                <h2 className="nv-h2">Traders and investors love {name || 'us'}</h2>
+                <h2 className="nv-h2">Traders and investors love {name ? <span className="notranslate" translate="no">{name}</span> : 'us'}</h2>
                 <p className="nv-lead">Discover what people are saying about us.</p>
               </div>
             </div>
             <div className="nv-quotes">
               {quotes.slice(0, 6).map((r, i) => (
                 <figure key={`${r.name}-${i}`} className="nv-quote">
-                  <div className="nv-quote-stars" aria-label={`${r.rating || 5} out of 5`}>{Array.from({ length: 5 }).map((_, k) => <Star key={k} className={k < (r.rating || 5) ? '' : 'off'} />)}</div>
                   <blockquote>{r.quote}</blockquote>
                   <figcaption>
                     <span className="nv-quote-av">{r.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</span>

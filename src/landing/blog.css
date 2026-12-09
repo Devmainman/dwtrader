@@ -3,10 +3,10 @@
 .bl-glow { display: none; }
 
 /* type */
-.ld-display { font-family: var(--display); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; font-size: clamp(40px, 5vw, 60px); color: #000; text-wrap: balance; }
+.ld-display { font-family: var(--display); font-feature-settings: 'ss02'; font-weight: 600; line-height: 1.1; font-size: clamp(40px, 5vw, 60px); color: #000; text-wrap: balance; }
 .ld-display em, .ld-h2 em { font-style: normal; color: inherit; }
-.ld-h2 { font-family: var(--display); font-weight: 600; letter-spacing: -.01em; line-height: 1.1; font-size: clamp(30px, 3.6vw, 48px); color: #000; text-wrap: balance; }
-.ld-h3 { font-family: var(--display); font-weight: 600; letter-spacing: -.005em; line-height: 1.2; font-size: clamp(20px, 2vw, 26px); }
+.ld-h2 { font-family: var(--display); font-feature-settings: 'ss02'; font-weight: 600; line-height: 1.1; font-size: clamp(30px, 3.6vw, 48px); color: #000; text-wrap: balance; }
+.ld-h3 { font-family: var(--display); font-feature-settings: 'ss02'; font-weight: 600; line-height: 1.2; font-size: clamp(20px, 2vw, 26px); }
 .ld-lead { color: #5c5c5c; font-size: clamp(15px, 1.2vw, 18px); line-height: 1.55; }
 .ld-label { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 14px; line-height: 20px; color: #033d2a; background: rgba(0, 0, 0, .05); outline: 1px dashed rgba(0, 0, 0, .14); outline-offset: -1px; }
 .ld-label.is-plain { padding: 0; background: none; outline: 0; color: #8f8f8f; font-size: 13px; }
@@ -65,7 +65,7 @@
 /* article and answer text */
 .bl-prose { color: #444; font-size: 17px; line-height: 1.7; }
 .bl-prose > * + * { margin-top: 1.1em; }
-.bl-prose h2, .bl-prose h3, .bl-prose h4 { font-family: var(--display); color: #000; letter-spacing: -.005em; line-height: 1.25; margin-top: 1.9em; font-weight: 600; }
+.bl-prose h2, .bl-prose h3, .bl-prose h4 { font-family: var(--display); font-feature-settings: 'ss02'; color: #000; line-height: 1.25; margin-top: 1.9em; font-weight: 600; }
 .bl-prose h2 { font-size: 28px; }
 .bl-prose h3 { font-size: 22px; }
 .bl-prose h4 { font-size: 18px; }
@@ -76,7 +76,7 @@
 .bl-prose ol { list-style: decimal; }
 .bl-prose li + li { margin-top: .4em; }
 .bl-prose li::marker { color: #10b981; }
-.bl-prose blockquote { border-left: 2px solid #10b981; padding-left: 1.1em; color: #000; font-size: 20px; font-family: var(--display); font-weight: 500; }
+.bl-prose blockquote { border-left: 2px solid #10b981; padding-left: 1.1em; color: #000; font-size: 20px; font-family: var(--display); font-feature-settings: 'ss02'; font-weight: 500; }
 .bl-prose code { font-size: .88em; background: rgba(0, 0, 0, .06); padding: .1em .4em; border-radius: 6px; }
 .bl-prose img { width: 100%; border-radius: 16px; }
 .bl-prose hr { border: 0; border-top: 1px dashed rgba(0, 0, 0, .14); margin: 2.4em 0; }
