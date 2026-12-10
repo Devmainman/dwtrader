@@ -9,6 +9,7 @@ import { playWelcome, queueOnboarding } from "../../../components/welcome/Welcom
 import { API_BASE_URL } from "../../../api/config";
 import { useUserAuth } from "../../../context/UserAuthContext";
 import AuthShell, { AuthField } from "../../../components/auth/AuthShell";
+import useBrand from "../../../lib/useBrand";
 
 const rnd = () => Math.floor(Math.random() * 10) + 1;
 const makeCaptcha = () => { const a = rnd(); const b = rnd(); return { question: `${a} + ${b}`, answer: a + b }; };
@@ -25,6 +26,7 @@ function strength(p) {
 const SignUpForm = () => {
   const navigate = useNavigate();
   const { login } = useUserAuth();
+  const brand = useBrand();
   const [searchParams] = useSearchParams();
   const referralCode = searchParams.get("ref");
   const [f, setF] = useState({ email: "", password: "", confirmPassword: "" });
@@ -118,7 +120,11 @@ const SignUpForm = () => {
         <button type="submit" disabled={loading} className="auth-btn mt-2">
           {loading ? <><Loader2 className="w-4 h-4 animate-spin" />Creating your account…</> : <>Create account<ArrowRight className="w-4 h-4" /></>}
         </button>
-        <p className="text-[11px] text-neutral-500 text-center leading-relaxed">By creating an account you accept our terms. Crypto prices are volatile; only invest what you can afford.</p>
+        <p className="text-[11px] text-neutral-500 text-center leading-relaxed">
+          By continuing, you agree to {brand ? <span className="notranslate" translate="no">{brand}</span> : "our"}{" "}
+          <Link to="/legal/terms" target="_blank" rel="noopener" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">Terms of Service</Link> and{" "}
+          <Link to="/legal/privacy" target="_blank" rel="noopener" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">Privacy Policy</Link>, and to receive periodic emails with updates.
+        </p>
       </form>
     </AuthShell>
   );

@@ -195,9 +195,9 @@ export function LightFooter() {
           <Link to="/legal/privacy">Privacy Policy</Link>
         </div>
         <div className="nv-foot-risk">
-          <p>Trading crypto, stocks, ETFs, indices, currencies, commodities and bonds carries a high level of risk, and prices can move quickly against you.</p>
-          <p>You can lose some or all of the money you use. Leverage makes both gains and losses larger, and a leveraged position is closed automatically when the price moves against it by the amount the leverage allows.</p>
-          <p>Copy trading repeats someone else’s decisions and can lose money; an expert’s past results do not predict future ones. Nothing on this site is financial, legal or tax advice. Only use money you can afford to lose. <Link to="/legal/disclaimer">Read the full disclaimer</Link>.</p>
+          <p>The risk of loss in online trading of stocks, options, futures, currencies, foreign equities, and fixed Income can be substantial.</p>
+          <p>Before trading, clients must read the relevant risk disclosure statements on our Warnings and Disclosures page. Trading on margin is only for experienced investors with high risk tolerance. You may lose more than your initial investment.</p>
+          <p>For additional information about rates on margin loans, please see Margin Loan Rates. Security futures involve a high degree of risk and are not suitable for all investors. The amount you may lose may be greater than your initial investment.For trading security futures, read the Security Futures Risk Disclosure Statement. Structured products and fixed income products such as bonds are complex products that are more risky and are not suitable for all investors. Before trading, please read the Risk Warning and Disclosure Statement.</p>
         </div>
       </div>
     </footer>

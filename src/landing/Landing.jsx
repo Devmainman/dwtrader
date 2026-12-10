@@ -8,14 +8,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ChevronDown, SlidersHorizontal, Copy, TrendingUp, ShieldCheck, Zap, MessageCircle, ArrowLeftRight, Globe, Star,
-  BadgeCheck, Home as HomeIcon, PlusCircle, MinusCircle, Wallet, LineChart, BarChart3, Users, Lock, Gift, Settings,
+  ChevronDown, SlidersHorizontal, Copy, TrendingUp, ShieldCheck, Zap, MessageCircle, ArrowLeftRight, Globe,
+  Home as HomeIcon, PlusCircle, MinusCircle, Wallet, LineChart, BarChart3, Users, Lock, Gift, Settings,
   Crosshair, PenLine, AlignJustify, Spline, Ruler, Type, Apple
 } from 'lucide-react';
 import useBrand, { BrandLogo } from '../lib/useBrand';
 import { LightHeader, LightFooter, Dash, useLightFonts, useLightDocument } from '../site/lightChrome';
 import {
-  useCryptoTickers, usePoll, loadLandingMarkets, loadKlines, loadTraders, loadStocks, loadTestimonials, coinIcon, fmtPrice
+  useCryptoTickers, usePoll, loadKlines, loadTraders, loadStocks, loadShowcase, loadTestimonials, coinIcon
 } from '../site/data';
 import { STATIC_BASE_URL } from '../api/config';
 
@@ -194,67 +194,94 @@ const FEATURES = [
   [Copy, 'One-click copy trading', 'Copy the trades of experienced traders with just a single click.'],
   [TrendingUp, 'Up to 20x leverage', 'Maximize your trading potential with up to 20x leverage.'],
   [ShieldCheck, 'Take-profit & stop-loss', 'Set your exit before you enter, on every position you open.'],
-  [Zap, 'Real-time trading', 'Trade on live prices with instant execution across every market.'],
-  [MessageCircle, 'Dedicated support', 'Reach our support team with any question you may have.']
+  [Zap, 'Real-time trading', 'Experience the thrill of real-time trading with seamless execution and tight spreads.'],
+  [MessageCircle, 'Dedicated support', 'Access to a world-class support, ready to assist you with any questions you may have.']
 ];
 const THREE = [
-  [ArrowLeftRight, 'Multi-currency accounts', 'Switch your account currency whenever it suits you.'],
+  [ArrowLeftRight, 'Multi-account support', 'Swap between accounts and currencies conveniently.'],
   [Globe, 'Global market access', 'Trade assets across crypto, stocks, and currencies in one unified view.'],
   [Zap, 'Fast Deposits & withdrawals', 'Move funds in and out quickly with supported payment methods.']
 ];
 
 /* ============================== why choose us ============================== */
 
+const SortIcon = () => <svg className="nv-mc-sort" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d="m7 15 5 5 5-5M7 9l5-5 5 5" /></svg>;
+const StarIcon = () => <svg className="nv-mc-star" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="#ffb266" d="M13.128 1.71c-.455-.947-1.805-.947-2.26 0L8.361 6.938l-5.773.757c-1.039.136-1.47 1.42-.698 2.15l4.22 3.985-1.059 5.69c-.194 1.047.912 1.824 1.828 1.33l5.119-2.764 5.12 2.764c.915.494 2.021-.283 1.826-1.33l-1.059-5.69 4.22-3.985c.773-.73.341-2.014-.697-2.15l-5.774-.757z" /></svg>;
+/* Markets card: the client's design, live prices. */
 function MarketsCard({ rows }) {
   return (
     <div className="nv-dark">
-      <p className="nv-mk-title">Markets</p>
-      <div className="nv-mk-fade">
-        <table className="nv-mk">
-          <thead><tr><th>Markets</th><th>Price (USD)</th><th>24h Chg.</th></tr></thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.k}>
-                <td><span className="sym"><Star className="star" /><span className="ic">{r.icon ? <img src={r.icon} alt="" loading="lazy" /> : r.k.slice(0, 1)}</span>{r.k}</span></td>
-                <td>{fmtPrice(r.price)}</td>
-                <td className={r.change > 0 ? 'up' : r.change < 0 ? 'dn' : ''}>{pct(r.change)}</td>
-              </tr>
-            ))}
-            {!rows.length && Array.from({ length: 8 }).map((_, i) => <tr key={i}><td colSpan={3}>&nbsp;</td></tr>)}
-          </tbody>
-        </table>
+      <div className="nv-mc">
+        <p className="nv-mc-title">Markets</p>
+        <div className="nv-mc-list">
+          <div className="nv-mc-head">
+            <div className="m"><p>Markets</p><SortIcon /></div>
+            <div className="p"><p>Price (USD)</p><SortIcon /></div>
+            <div className="p"><p>24h Chg.</p><SortIcon /></div>
+          </div>
+          {rows.map((r) => {
+            const c = Math.abs(r.change) < 0.005 ? 0 : r.change;
+            return (
+              <div key={r.k} className="nv-mc-row">
+                <div className="m"><StarIcon /><img className="nv-mc-ic" src={r.icon} alt="" /><p>{r.k}</p></div>
+                <div className="p"><p>{Number(r.price).toLocaleString('en-US', { minimumFractionDigits: r.dp, maximumFractionDigits: r.dp })}</p></div>
+                <div className="c"><p className={c > 0 ? 'pos' : c < 0 ? 'neg' : 'neu'}>{c.toFixed(2)}%</p></div>
+              </div>
+            );
+          })}
+          {!rows.length && Array.from({ length: 6 }).map((_, i) => <div key={i} className="nv-mc-row" />)}
+        </div>
       </div>
     </div>
   );
 }
 
-function TraderCard({ t, currency }) {
-  if (!t) return <div className="nv-dark" style={{ minHeight: 380 }} />;
-  const name = t.fullName || t.username;
-  const total = (t.wins || 0) + (t.losses || 0);
+/* Copy trading card: the client's design, filled with the top trader from Admin. */
+const compact = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K` : String(n || 0));
+function GoldTick() {
   return (
-    <div className="nv-dark">
-      <div className="nv-trader-h">
-        <span className="nv-trader-av">{t.avatar ? <img src={fileUrl(t.avatar)} alt="" /> : name.slice(0, 2).toUpperCase()}</span>
-        <div className="min-w-0">
-          <b className="notranslate" translate="no">{name}{t.badge && t.badge !== 'none' && <BadgeCheck />}</b>
-          <small>@{t.username}</small>
-          <div className="nv-trader-meta">{t.country && <span>{t.country}</span>}<span className="capitalize"><strong>{[...(t.markets || []), ...(t.styles || [])].slice(0, 3).join(' · ')}</strong></span></div>
+    <svg className="nv-ct-tick" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path fill="url(#nvgt-a)" fillRule="evenodd" clipRule="evenodd" d="M14.534 4.197 12 1.745 9.464 4.197l-3.492-.494-.61 3.474L2.246 8.83 3.796 12l-1.55 3.168 3.116 1.654.61 3.473 3.492-.493 2.535 2.452 2.535-2.452 3.492.493.61-3.474 3.116-1.653L20.202 12l1.55-3.17-3.116-1.653-.61-3.474zM6.8 12.461l3.74 3.74 6.199-6.77-1.47-1.36-4.8 5.23-2.26-2.26z" />
+      <path fill="url(#nvgt-b)" fillRule="evenodd" clipRule="evenodd" d="M14.29 4.945 12 2.728 9.707 4.945l-3.159-.447-.55 3.142L3.18 9.134 4.58 12l-1.4 2.866 2.818 1.495.55 3.141 3.159-.447 2.292 2.218 2.292-2.218 3.158.447.55-3.141 2.819-1.495L19.417 12l1.4-2.866L18 7.64l-.551-3.142zm-7.492 7.517 3.741 3.74 6.2-6.77-1.47-1.361-4.8 5.23-2.26-2.26z" />
+      <path fill="#d18800" fillRule="evenodd" clipRule="evenodd" d="m6.8 12.462 3.74 3.74 6.165-6.731.041-.036-.005 1.525-6.2 6.77-3.74-3.74-.004-1.534.005.004z" />
+      <defs>
+        <linearGradient id="nvgt-a" x1="4.811" x2="19.726" y1="2.721" y2="23.463" gradientUnits="userSpaceOnUse"><stop stopColor="#f4e72a" /><stop offset="0.539" stopColor="#cd8105" /><stop offset="0.68" stopColor="#cb7b00" /><stop offset="1" stopColor="#f4e72a" /></linearGradient>
+        <linearGradient id="nvgt-b" x1="5.84" x2="17.847" y1="3.704" y2="20.873" gradientUnits="userSpaceOnUse"><stop stopColor="#f9e87f" /><stop offset="0.406" stopColor="#e2b719" /><stop offset="0.989" stopColor="#e2b719" /></linearGradient>
+      </defs>
+    </svg>
+  );
+}
+function TraderCard({ t, currency }) {
+  if (!t) return <div className="nv-dark nv-ct" />;
+  const name = t.fullName || t.username;
+  const money = (v) => (v ?? 0).toLocaleString('en-US', { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 0 });
+  return (
+    <div className="nv-dark nv-ct">
+      <div className="nv-ct-top">
+        <span className="nv-ct-av">{t.avatar ? <img src={fileUrl(t.avatar)} alt="" /> : name.slice(0, 2).toUpperCase()}</span>
+        <div className="nv-ct-titles">
+          <div className="nv-ct-user">
+            <span className="nv-ct-name-row"><p className="nv-ct-name notranslate" translate="no">{name}</p>{t.badge && t.badge !== 'none' && <GoldTick />}</span>
+            <p className="nv-ct-handle notranslate" translate="no">@{t.username}</p>
+          </div>
+          <div className="nv-ct-info">
+            <span className="nv-ct-icons">
+              <svg className="nv-ct-eye" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path stroke="#31aace" strokeLinecap="round" strokeLinejoin="round" d="M1.031 6.174a.5.5 0 0 1 0-.348 5.375 5.375 0 0 1 9.938 0 .5.5 0 0 1 0 .348 5.375 5.375 0 0 1-9.938 0" /><path stroke="#31aace" strokeLinecap="round" strokeLinejoin="round" d="M6 7.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3" /></svg>
+              <svg className="nv-ct-copy" viewBox="0 0 10 10" fill="none" aria-hidden="true"><g stroke="#31aace" strokeLinecap="round" strokeLinejoin="round"><path d="M8.332 3.333H4.165a.833.833 0 0 0-.833.833v4.167c0 .46.373.833.833.833h4.167c.46 0 .833-.373.833-.833V4.166a.833.833 0 0 0-.833-.833" /><path d="M1.665 6.666a.836.836 0 0 1-.833-.833V1.666c0-.458.375-.833.833-.833h4.167c.458 0 .833.375.833.833" /></g></svg>
+            </span>
+            <span>{compact(t.copiers)} <strong>Watchers</strong></span>
+            <span>{compact(t.followers)} <strong>Followers</strong></span>
+          </div>
         </div>
       </div>
-      <div className="nv-ratio">
-        <div className="nv-ratio-bar">{total > 0 && <><i style={{ width: `${(t.wins / total) * 100}%`, background: '#10b981' }} /><i style={{ width: `${(t.losses / total) * 100}%`, background: '#ff3344' }} /></>}</div>
-        <div className="nv-ratio-k"><span>Wins {t.wins || 0}</span><span>{t.accepting ? 'Open to copy' : 'Not accepting copiers'}</span><span>Losses {t.losses || 0}</span></div>
+      <div className="nv-ct-bottom">
+        <div className="nv-ct-stat"><p>Win rate</p><p className="v pos">{Number(t.winRate || 0).toFixed(2)}%</p></div>
+        <div className="nv-ct-stat"><p>Profit share</p><p className="v neg">{t.profitShare}%</p></div>
+        <div className="nv-ct-stat"><p>Wins</p><p className="v">{t.wins || 0}</p></div>
+        <div className="nv-ct-stat"><p>Losses</p><p className="v">{t.losses || 0}</p></div>
+        <div className="nv-ct-stat"><p>Trades</p><p className="v">{t.trades || 0}</p></div>
+        <div className="nv-ct-stat"><p>Min. startup</p><p className="v">{money(t.minCopy)}</p></div>
       </div>
-      <div className="nv-stats">
-        <div><span>Win rate</span><b style={{ color: '#10b981' }}>{Number(t.winRate || 0).toFixed(2)}%</b></div>
-        <div><span>Profit share</span><b>{t.profitShare}%</b></div>
-        <div><span>Wins</span><b>{t.wins || 0}</b></div>
-        <div><span>Losses</span><b>{t.losses || 0}</b></div>
-        <div><span>Trades</span><b>{t.trades || 0}</b></div>
-        <div><span>Min. to copy</span><b>{(t.minCopy ?? 0).toLocaleString('en-US', { style: 'currency', currency: currency || 'USD', maximumFractionDigits: 0 })}</b></div>
-      </div>
-      <p className="nv-note">From this trader’s recorded closed trades. Past results don’t predict future ones.</p>
     </div>
   );
 }
@@ -383,8 +410,8 @@ function LeverageCard() {
   return (
     <div className="nv-dark nv-lev">
       <div className="nv-lev-k">Trade amount<span className="nv-lev-toggle"><span className="on">$</span><span>%</span></span></div>
-      <label className="nv-lev-in"><span>$</span><input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, '').slice(0, 9))} aria-label="Trade amount in US dollars" /></label>
-      <p className="nv-lev-kv"><span>Trade value</span><b>{usd(value)} USD</b></p>
+      <label className="nv-lev-in"><input inputMode="decimal" value={amount ? `$${amount.replace(/^\d+/, (d) => Number(d).toLocaleString('en-US'))}` : ''} placeholder="$0" onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1').slice(0, 9))} aria-label="Trade amount in US dollars" /></label>
+      <p className="nv-lev-kv"><span>Trade Value</span><b>{usd(value)} USD</b></p>
       <p className="nv-lev-kv"><span>Closes automatically after a move of</span><b>{(100 / lev).toFixed(2)}%</b></p>
       <p className="nv-lev-k" style={{ marginTop: 24 }}>Leverage</p>
       <div className="nv-lev-row">
@@ -397,8 +424,7 @@ function LeverageCard() {
         <span className="nv-lev-val">{lev}x</span>
       </div>
       <div className="nv-lev-tp">
-        <label><input type="checkbox" defaultChecked />TP/SL triggers</label>
-        <em>Take-profit &amp; stop-loss</em>
+        <label><input type="checkbox" defaultChecked />TP/SL Triggers</label>
       </div>
     </div>
   );
@@ -411,24 +437,24 @@ export default function Landing() {
   useLightDocument();
   const name = useBrand();
   const crypto = useCryptoTickers(15000);
-  const mk = usePoll(loadLandingMarkets, 30000);
   const stocks = usePoll(loadStocks, 60000);
+  const showcase = usePoll(loadShowcase, 60000);
   const traders = usePoll(loadTraders, 120000);
   const reviews = usePoll(loadTestimonials, 0);
 
   const by = useMemo(() => crypto.data?.bySymbol || {}, [crypto.data]);
   const top = useMemo(() => (crypto.data?.list || []).slice(0, 20), [crypto.data]);
   const stockRows = useMemo(() => stocks.data?.rows || [], [stocks.data]);
+  // Same rows as the client's Markets card, with live prices.
   const marketRows = useMemo(() => {
-    const st = (s) => stockRows.find((x) => x.symbol === s);
-    const q = (m) => mk.data?.[m];
+    const sc = (k) => (showcase.data || []).find((x) => x.k === k);
+    const row = (k, q, dp = 2) => q && { k, icon: `/nv/mk/${k.toLowerCase()}.svg`, price: q.price, change: q.change, dp };
     return [
-      ...['BTC', 'ETH', 'SOL', 'XRP'].map((k) => by[k] && { k, icon: coinIcon(k), price: by[k].price, change: by[k].change }),
-      ...['AAPL', 'NVDA', 'MSFT', 'TSLA', 'AMZN'].map((k) => st(k)).filter(Boolean).slice(0, 4).map((x) => ({ k: x.symbol, icon: x.logo || '', price: x.price, change: x.change })),
-      q('EUR/USD') && { k: 'EUR/USD', price: q('EUR/USD').price, change: q('EUR/USD').change },
-      q('XAU/USD') && { k: 'GOLD', price: q('XAU/USD').price, change: q('XAU/USD').change }
+      row('BTC', by.BTC), row('ETH', by.ETH), row('USDT', { price: 1, change: 0 }),
+      row('AAPL', sc('AAPL')), row('NFLX', sc('NFLX')), row('ADBE', sc('ADBE')),
+      row('USD', { price: 1, change: 0 }), row('GBP', sc('GBP'), 4), row('ZAR', sc('ZAR'), 4)
     ].filter(Boolean);
-  }, [by, stockRows, mk.data]);
+  }, [by, showcase.data]);
   const tradersList = useMemo(() => traders.data?.traders || [], [traders.data]);
   const expert = useMemo(() => [...tradersList].filter((t) => t.trades >= 5).sort((a, b) => b.winRate - a.winRate)[0] || tradersList[0], [tradersList]);
   const quotes = reviews.data || [];
@@ -463,8 +489,8 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* ---------------- why choose us ---------------- */}
-        <section className="nv-sec">
+        {/* ---------------- why choose us (dark blue) ---------------- */}
+        <section className="nv-sec nv-navy">
           <div className="nv-sec-glow">
             <Dash side="t" className="nv-topline" />
             <Stars />
@@ -483,7 +509,7 @@ export default function Landing() {
               </div>
               <div className="nv-col">
                 <Dash side="b" className="nv-col-end" />
-                <div className="nv-col-t"><h3>Copy trading</h3><p>Follow an experienced trader and mirror their positions automatically.</p></div>
+                <div className="nv-col-t"><h3>Copy trading</h3><p>Experience the thrill of real-time trading with seamless execution and tight spreads.</p></div>
                 <TraderCard t={expert} currency={traders.data?.currency} />
               </div>
             </div>

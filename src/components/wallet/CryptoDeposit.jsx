@@ -125,7 +125,7 @@ export default function CryptoDeposit() {
               </section>
 
               <section className="ui-card p-4 space-y-3">
-                <p className="text-sm font-semibold">After you send it</p>
+                <p className="text-sm font-semibold">Upon completion of the transfer</p>
                 <label className="block">
                   <span className="block text-xs text-neutral-400 mb-1.5">Amount sent ({coin.symbol})</span>
                   <input inputMode="decimal" value={f.amount} onChange={(e) => setF((s) => ({ ...s, amount: e.target.value.replace(/[^\d.]/g, '') }))} placeholder="0.00"

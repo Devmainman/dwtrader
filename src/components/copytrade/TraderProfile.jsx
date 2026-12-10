@@ -123,7 +123,7 @@ function StatsTab({ data }) {
           <StatTile label="Followers" value={compact(s.followers)} />
           <StatTile label="Copiers" value={s.copiers} />
           <StatTile label="Minimum to copy" value={formatMoney(t.minCopyAmount, data.currency)} />
-          <StatTile label="Trading since" value={formatDate(s.firstTradeAt || t.joinedDate)} />
+          <StatTile label="Trading since" value={formatDate(t.tradingSince || s.firstTradeAt || t.joinedDate)} />
           <StatTile label="Last trade" value={formatDate(s.lastTradeAt)} />
           <StatTile label="Style" value={(t.tradingStyle || []).join(', ') || '—'} />
           <StatTile label="Markets" value={(t.markets || []).join(', ') || '—'} />

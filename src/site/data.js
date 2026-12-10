@@ -143,6 +143,7 @@ export async function loadDepth(symbol = 'BTCUSDT', limit = 100) {
 export const loadLandingMarkets = () => api('/public/markets').then((d) => d.quotes || {});
 export const loadCategory = (category) => api(`/public/site/markets?category=${category}`);
 export const loadStocks = () => api('/public/site/stocks');
+export const loadShowcase = () => api('/public/site/showcase').then((x) => x.rows || []);
 export const loadTraders = () => api('/public/site/traders');
 export const loadBots = () => api('/public/site/bots');
 export const loadStaking = () => api('/public/site/staking');

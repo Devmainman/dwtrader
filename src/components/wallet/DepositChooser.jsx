@@ -26,7 +26,7 @@ export default function DepositChooser() {
     <div className="w-full max-w-[560px] mx-auto px-4 sm:px-5 py-4 pb-35 lg:pb-10 text-zinc-100">
       <div className="flex items-center gap-3 mb-4">
         <button type="button" onClick={() => navigate(-1)} className="w-9 h-9 rounded-full bg-white/5 flex items-center justify-center text-neutral-300 hover:text-zinc-100" aria-label="Back"><ArrowLeft className="w-4 h-4" /></button>
-        <div><p className="text-base font-semibold">Deposit</p><p className="text-[11px] text-neutral-500">Choose how you want to add money</p></div>
+        <div><p className="text-base font-semibold">Deposit</p><p className="text-[11px] text-neutral-500">Select your preferred deposit method</p></div>
       </div>
       {opts === undefined ? (
         <div className="space-y-3"><div className="h-24 rounded-3xl skeleton" /><div className="h-24 rounded-3xl skeleton" /></div>
